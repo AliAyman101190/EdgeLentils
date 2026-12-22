@@ -1,0 +1,31 @@
+{
+  "classes": [
+    "background",
+    "car",
+    "motorcycle",
+    "bus"
+  ],
+  "crop_size": [
+    64,
+    64
+  ],
+  "crop_preparation": "RGB, black padding to a square, resize to 64x64, pixels scaled to 0-1",
+  "resnet_preparation": "resize to 128x128, ImageNet normalization, frozen ImageNet weights",
+  "augmentation": "rotation 10 degrees, shift 10%, scale 0.9-1.1, shear 5 degrees (cnn_aug only)",
+  "seed": 42,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "betas": [
+    0.9,
+    0.999
+  ],
+  "weight_decay": 0,
+  "batch_size": 100,
+  "epochs": 50,
+  "kept_epoch": {
+    "dense": 6,
+    "cnn": 6,
+    "cnn_aug": 17,
+    "resnet18_last_layer": 16
+  }
+}
