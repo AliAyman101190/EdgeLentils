@@ -1,4 +1,4 @@
-# Name the object inside each supplied box: background, car, motorcycle or bus
+# Name the object inside each supplied box: background, car, motorcycle, bus or pedestrian
 #
 # In your own code:
 #     from object_classifier import load_model, classify_box
@@ -20,12 +20,13 @@ from torchvision.models import ResNet18_Weights, resnet18
 from torchvision.transforms import Normalize, Resize
 
 HERE = Path(__file__).resolve().parent
-MODEL_DIR = HERE / "models"
+# The models with the pedestrian class. For the older 4-class models, change this to "models"
+MODEL_DIR = HERE / "models_pedestrian"
 CLASSES = json.loads((MODEL_DIR / "settings.json").read_text())["classes"]
 
 # Box colors in OpenCV's blue, green, red order. Failed boxes are red
 COLORS = {"background": (255, 255, 255), "car": (0, 255, 0), "motorcycle": (0, 255, 255),
-          "bus": (255, 255, 0), "": (0, 0, 255)}
+          "bus": (255, 255, 0), "pedestrian": (0, 165, 255), "": (0, 0, 255)}
 
 
 # ---------- Models (the same networks as in the notebook) ----------
@@ -104,7 +105,7 @@ def classify_box(model, image, box):
     crop = cv2.cvtColor(make_crop(image, x, y, w, h), cv2.COLOR_BGR2RGB)
     crop = torch.from_numpy(crop).permute(2, 0, 1).float() / 255
 
-    # Softmax turns the four scores into numbers that add up to 1
+    # Softmax turns the scores into numbers that add up to 1
     with torch.no_grad():
         scores = model(crop.unsqueeze(0)).softmax(1)[0]
     best = int(scores.argmax())
@@ -160,7 +161,7 @@ def classify_csv(model, box_file, photo_dir, output_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Classify the object inside each box of a CSV file")
     parser.add_argument("--model", default="resnet18", choices=["resnet18", "cnn_aug", "cnn"])
-    parser.add_argument("--boxes", default=HERE / "road_boxes.csv")
+    parser.add_argument("--boxes", default=HERE / "road_boxes_pedestrian.csv")
     parser.add_argument("--photos", default=HERE.parent / "data/raw/kitti_road/data_road/training/image_2")
     parser.add_argument("--output", default=HERE / "outputs")
     args = parser.parse_args()
