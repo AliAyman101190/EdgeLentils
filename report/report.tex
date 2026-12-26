@@ -1,0 +1,230 @@
+% CSE 353 - Project 1: Road Scene Analyzer - report template
+% Build: latexmk -pdf report.tex
+% Replace every \todo{...} with your own text. The brief asks for 6-10 pages.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{parskip}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[section]{placeins}   % keep figures inside their own section
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red!75!black}{[#1]}}
+
+\title{\textbf{Road Scene Analyzer}\\[2pt]\large CSE 353 Computer Vision -- Project 1}
+\author{\todo{Names and IDs of the five members}}
+\date{\todo{Date}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\todo{Short summary of the project and its main results}
+\end{abstract}
+
+\section{Introduction}
+\todo{The problem, the goal, the inputs and outputs, and one diagram of the six steps}
+
+\section{Data}
+\todo{Sources and licenses, class counts, train/validation/test splits, and difficult cases}
+
+\section{Lane Detection}
+
+\subsection{Preprocessing}
+\todo{The road region, and how lane pixels are found from color and Sobel edges.
+Then a table comparing grayscale with HSV, each with no blur, a Gaussian filter, and a median filter,
+and why HSV with the Gaussian filter was chosen (from lane\_preprocessing.ipynb)}
+
+\subsection{Bird's-Eye View and RANSAC}
+\todo{The four road points, the homography and its arbitrary scale, fitting both lines, mapping them back to the photo,
+and reporting failure}
+
+\subsection{Lane CNN}
+\todo{Patches, architecture, training, and filtering the pixels before RANSAC}
+
+\subsection{Results}
+\todo{Lanes with and without the CNN: lane error, share of valid lanes, patch precision and recall,
+and where any improvement comes from}
+
+\section{Object Classification}
+
+\subsection{Models}
+This step takes a road photo and a list of boxes, and names the object inside each box. The project asks for cars,
+motorcycles, buses, and a background class. We also added pedestrians, since they are common on the road.
+
+We cut each box out of the photo, pad it with black bars to make it square, and resize it to $64 \times 64$ pixels.
+Without the bars, a long bus would be squeezed into a square and lose its shape. Most of the background crops are random
+areas that contain no vehicle or person. The others show street objects such as bicycles, traffic lights, and benches,
+because these are easier to mistake for one of our classes.
+
+We trained four models on the same crops (Table~\ref{tab:object-models}). The first is a dense network with no filters,
+which we use as a baseline. The second is our own CNN. It has three blocks, each with a $3 \times 3$ convolution, batch
+normalization, ReLU, and max pooling, followed by two dense layers. The third is the same CNN trained with augmentation.
+The fourth is a ResNet-18 that was already trained on ImageNet. We froze its weights and trained only a new last layer
+for our five classes. ResNet-18 gets the same crops, enlarged to $128 \times 128$ and normalized with the ImageNet mean
+and standard deviation.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llr}
+\toprule
+Model & Design & Trained weights \\
+\midrule
+Dense baseline & Every pixel connected to the 5 classes & 61,445 \\
+CNN & 3 blocks (16, 32, 64 filters), 2 dense layers & 434,013 \\
+CNN + augmentation & Same as the CNN & 434,013 \\
+Pretrained ResNet-18 & Frozen ResNet-18, new last layer (512 to 5) & 2,565 \\
+\bottomrule
+\end{tabular}
+\caption{The four models. The last column counts only the weights that we trained.}
+\label{tab:object-models}
+\end{table}
+
+All four were trained for 50 epochs with cross-entropy loss and Adam, using a learning rate of 0.001, a batch size of 100,
+and seed 42. We then kept the epoch with the lowest validation loss. For augmentation, each training crop is randomly
+rotated by up to $10^\circ$, shifted by up to 10\%, scaled between 0.9 and 1.1, and sheared by up to $5^\circ$.
+We did not change the validation or test crops.
+
+The training loop, the learning-curve plot, and the dense baseline are adapted from the CNN lab of this course.
+The pretrained ResNet-18 weights come from torchvision.
+
+\subsection{Results}
+We tested the models on 1,345 crops from photos that we had not used for training or for choosing the epoch.
+Table~\ref{tab:object-results} gives the accuracy and the macro-F1, which is the average F1 score over the five classes.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Model & Accuracy & Macro-F1 & Wrong crops \\
+\midrule
+Dense baseline & 48.6\% & 0.462 & 691 \\
+CNN & 72.8\% & 0.726 & 366 \\
+CNN + augmentation & 76.1\% & 0.760 & 321 \\
+Pretrained ResNet-18 & \textbf{85.1\%} & \textbf{0.849} & \textbf{201} \\
+\bottomrule
+\end{tabular}
+\caption{Results on the test crops.}
+\label{tab:object-results}
+\end{table}
+
+The dense baseline got fewer than half of the crops right, and the CNN was 24 points better. The dense network learns a
+separate weight for every pixel, so an object that moves to another part of the crop looks new to it. The CNN slides the
+same small filters over the whole crop, so it handles this better.
+
+Figure~\ref{fig:object-curves} shows that the CNN overfits without augmentation. It reached 100\% on the training crops,
+but its validation accuracy stayed near 75\%, and its validation loss rose from 0.73 at epoch 9 to 1.42 at epoch 50.
+With augmentation, the training accuracy ended at 88\% and the validation loss at 0.92. The test accuracy went up by
+3.3 points. We trained each model only once, so some of that gain could be chance.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/object_learning_curves.pdf}
+\caption{Loss (top) and accuracy (bottom) of the four networks after each epoch. The dot marks the epoch we kept, and
+the number is the validation loss or accuracy at that epoch.}
+\label{fig:object-curves}
+\end{figure}
+
+ResNet-18 did best, 9 points above our best CNN, even though we trained only its last layer. It had already learned
+general image patterns from ImageNet, which is much larger than our 4,814 training crops. The full
+system uses this model by default because it was the most accurate.
+
+Its most common mistake was calling a motorcycle a car, which happened 29 times (Figure~\ref{fig:object-confusion}).
+Figure~\ref{fig:object-mistakes} shows six wrong predictions. Most of these crops are dark, partly hidden, or show only
+part of the object.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/object_confusion.pdf}
+\caption{Confusion matrices on the test crops. The numbers are counts, and darker cells hold a larger share of the true
+class.}
+\label{fig:object-confusion}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/object_mistakes.pdf}
+\caption{Six ResNet-18 mistakes, written as true class $\rightarrow$ predicted class. (a) The person is almost as dark as
+the background. (b) Only a small part of the motorcycle is visible. (c) The van is large and covered in advertisements.
+(d) A person covers part of the vehicle. (e) The parking machine is flat and boxy, like a bus.
+(f) A person stands in front of the bus.}
+\label{fig:object-mistakes}
+\end{figure}
+
+We also split the test crops into three groups by the shorter side of their box in the photo, because a small box has less
+detail. We set the limits before looking at the results. Table~\ref{tab:object-difficulty} shows that all three models
+did worst on the smallest boxes. From the easy to the difficult group, the CNN with augmentation lost 6.2 points and
+ResNet-18 lost 2.4. ResNet-18 even did slightly better on the moderate group than on the easy one. The groups do not have
+the same mix of classes. The easy group is mostly motorcycles and buses, and cars are the largest class in the difficult
+group, so the differences may not come from size alone. We did not label the crops for other problems such as blur or
+darkness, so we have no separate results for those.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+& Easy & Moderate & Difficult & All \\
+& (128 or more) & (64 to 127) & (32 to 63) & \\
+\midrule
+Number of crops & 320 & 443 & 582 & 1,345 \\
+\midrule
+CNN & 75.0\% & 73.4\% & 71.1\% & 72.8\% \\
+CNN + augmentation & 79.7\% & 77.0\% & 73.5\% & 76.1\% \\
+Pretrained ResNet-18 & 85.9\% & 86.5\% & 83.5\% & 85.1\% \\
+\bottomrule
+\end{tabular}
+\caption{Test accuracy by the shorter side of the box, in pixels.}
+\label{tab:object-difficulty}
+\end{table}
+
+Finally, we tried the models on five KITTI road photos and drew 37 boxes on them by hand. One box was unclear, so we
+checked the other 36 by eye. ResNet-18 got 29 right (81\%), and the CNN with augmentation got 24 (67\%). With so few
+boxes, these numbers are only a rough guide. In the best photo, ResNet-18 named all seven boxes correctly, although it
+was only 48\% sure about the pedestrian in the shadow (Figure~\ref{fig:object-road}). It did worse on some of the others.
+For example, both models called a white van a bus and a shop window a bus.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/object_road_resnet18.jpg}
+\caption{Our best road photo with ResNet-18 (KITTI, \texttt{uu\_000049}). We drew the boxes and the model named them.
+The percentage is how sure the model is.}
+\label{fig:object-road}
+\end{figure}
+
+\section{Sign Matching}
+
+\subsection{Method}
+\todo{SIFT, ratio test, RANSAC homography, and rejecting weak matches. Name the reused lab code}
+
+\subsection{Results}
+\todo{Affine and homography with mild and strong perspective: success rate, corner error, and inliers.
+Then false matches on photos without the sign}
+
+\section{Full System}
+\todo{How the six steps run together, the files they produce, and the saved models and settings.
+At least six visual examples, including three failures or difficult cases.
+Image resolution, processing time, and hardware}
+
+\section{Discussion and Conclusion}
+\todo{What worked, what failed and why, results on easy, moderate and difficult cases, the limits of the system,
+and the main findings}
+
+\section{Contributions and AI Usage}
+
+\subsection{Team Contributions}
+\todo{What each of the five members did}
+
+\subsection{AI Usage Statement}
+\todo{For every use: the tool, the exact file or section, the help requested, and what the team checked or changed.
+Include that Claude Code made this report template, and drafted the text and figures of Section 4}
+
+\section*{References}
+\todo{Datasets, papers, course labs, and external code}
+
+\end{document}

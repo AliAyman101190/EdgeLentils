@@ -10,8 +10,10 @@ from pathlib import Path
 
 import cv2
 import torch
-from torchvision.models.detection import (FasterRCNN_MobileNet_V3_Large_FPN_Weights,
-                                          fasterrcnn_mobilenet_v3_large_fpn)
+from torchvision.models.detection import (
+    FasterRCNN_MobileNet_V3_Large_FPN_Weights,
+    fasterrcnn_mobilenet_v3_large_fpn,
+)
 
 HERE = Path(__file__).resolve().parent
 WANTED = {1, 3, 4, 6}    # the detector's numbers for person, car, motorcycle and bus
@@ -30,7 +32,8 @@ def find_boxes(detector, image):
     with torch.no_grad():
         found = detector([torch.from_numpy(rgb).permute(2, 0, 1).float() / 255])[0]
     boxes = []
-    for corners, label, score in zip(found["boxes"].tolist(), found["labels"].tolist(), found["scores"].tolist()):
+    corners_list, labels, scores = [found[key].tolist() for key in ("boxes", "labels", "scores")]
+    for corners, label, score in zip(corners_list, labels, scores):
         if label in WANTED and score >= MIN_SCORE:
             # The detector gives two corners, so change them to x, y, width, height
             x1, y1, x2, y2 = [round(value) for value in corners]

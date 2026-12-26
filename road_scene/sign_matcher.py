@@ -73,7 +73,8 @@ def find_sign(photo, reference, model="homography"):
     if model == "homography":
         H, mask = cv2.findHomography(points1, points2, cv2.RANSAC, RANSAC_LIMIT)
     else:
-        H, mask = cv2.estimateAffine2D(points1, points2, method=cv2.RANSAC, ransacReprojThreshold=RANSAC_LIMIT)
+        H, mask = cv2.estimateAffine2D(points1, points2, method=cv2.RANSAC,
+                                       ransacReprojThreshold=RANSAC_LIMIT)
         H = None if H is None else np.vstack([H, [0, 0, 1]])    # add a third row, like a homography
     if H is None:
         return {**result, "reason": "RANSAC found nothing"}
@@ -85,7 +86,8 @@ def find_sign(photo, reference, model="homography"):
     if result["different_points"] < MIN_POINTS:
         return {**result, "reason": "too few different points"}
 
-    # Change H back to the original picture sizes. The small shift is there because cv2.resize lines up pixel centers
+    # Change H back to the original picture sizes
+    # The small shift is there because cv2.resize lines up pixel centers
     shift = (times - 1) / 2
     enlarge = np.array([[times, 0, shift], [0, times, shift], [0, 0, 1]])
     H = np.linalg.inv(enlarge) @ H @ enlarge

@@ -193,13 +193,14 @@ def map_back(points, H_inv):
 
 
 # photo: a picture from cv2.imread
+# mask: the lane pixels, for example after the lane CNN. Without one, step 1 finds them
 # Returns a dictionary:
 #     status     "fitted" or "failed"
 #     reason     why the fit failed
 #     H          3x3 homography: moves photo pixels to bird's-eye pixels
 #     left, right    a and b of x = a*y + b in the bird's-eye picture
 #     left_photo, right_photo    the same lines as points in the original photo
-def fit_lanes(photo):
+def fit_lanes(photo, mask=None):
     result = {"status": "failed", "reason": "", "H": None, "H_inv": None,
               "left": None, "right": None, "left_photo": None, "right_photo": None,
               "left_pixels": 0, "right_pixels": 0, "scale": "arbitrary"}
@@ -207,7 +208,9 @@ def fit_lanes(photo):
         result["reason"] = "picture could not be opened"
         return result
 
-    mask = find_lane_pixels(photo).astype(np.uint8)
+    if mask is None:
+        mask = find_lane_pixels(photo)
+    mask = mask.astype(np.uint8)
     source, dest = road_points(photo)
     H = cv2.getPerspectiveTransform(source, dest)
     H_inv = cv2.getPerspectiveTransform(dest, source)
