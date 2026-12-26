@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.1) (preloaded format=pdflatex 2026.4.2)  26 DEC 2026 22:08
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.1) (preloaded format=pdflatex 2026.4.2)  26 DEC 2026 23:01
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -594,75 +594,75 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <6> on input line 39.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 93.
+(Font)              <10> on input line 92.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 93.
+(Font)              <7> on input line 92.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 93.
+(Font)              <5> on input line 92.
  [1
 
 {C:/Users/ali/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 113.
+(Font)              <10.95> on input line 112.
 <figures/lane_preprocessing.jpg, id=98, 501.072pt x 59.68967pt>
 File: figures/lane_preprocessing.jpg Graphic file (type jpg)
 <use figures/lane_preprocessing.jpg>
-Package pdftex.def Info: figures/lane_preprocessing.jpg  used on input line 117.
+Package pdftex.def Info: figures/lane_preprocessing.jpg  used on input line 116.
 (pdftex.def)             Requested size: 472.31595pt x 56.26494pt.
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 118.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 117.
  (C:\Users\ali\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 <figures/lane_ransac.jpg, id=102, 501.072pt x 59.68967pt>
 File: figures/lane_ransac.jpg Graphic file (type jpg)
 <use figures/lane_ransac.jpg>
-Package pdftex.def Info: figures/lane_ransac.jpg  used on input line 150.
+Package pdftex.def Info: figures/lane_ransac.jpg  used on input line 149.
 (pdftex.def)             Requested size: 472.31595pt x 56.26494pt.
 <figures/lane_examples.jpg, id=104, 501.072pt x 59.68967pt>
 File: figures/lane_examples.jpg Graphic file (type jpg)
 <use figures/lane_examples.jpg>
-Package pdftex.def Info: figures/lane_examples.jpg  used on input line 164.
+Package pdftex.def Info: figures/lane_examples.jpg  used on input line 163.
 (pdftex.def)             Requested size: 472.31595pt x 56.26494pt.
  [2{C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}{C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc} <./figures/lane_preprocessing.jpg> <./figures/lane_ransac.jpg>]
 <figures/lane_cnn.jpg, id=122, 501.072pt x 59.68967pt>
 File: figures/lane_cnn.jpg Graphic file (type jpg)
 <use figures/lane_cnn.jpg>
-Package pdftex.def Info: figures/lane_cnn.jpg  used on input line 203.
+Package pdftex.def Info: figures/lane_cnn.jpg  used on input line 202.
 (pdftex.def)             Requested size: 472.31595pt x 56.26494pt.
  [3 <./figures/lane_examples.jpg> <./figures/lane_cnn.jpg>]
 <figures/object_learning_curves.pdf, id=133, 469.755pt x 245.718pt>
 File: figures/object_learning_curves.pdf Graphic file (type pdf)
 <use figures/object_learning_curves.pdf>
-Package pdftex.def Info: figures/object_learning_curves.pdf  used on input line 240.
+Package pdftex.def Info: figures/object_learning_curves.pdf  used on input line 239.
 (pdftex.def)             Requested size: 443.97813pt x 232.23473pt.
 <figures/object_confusion.pdf, id=136, 469.755pt x 216.81pt>
 File: figures/object_confusion.pdf Graphic file (type pdf)
 <use figures/object_confusion.pdf>
-Package pdftex.def Info: figures/object_confusion.pdf  used on input line 249.
+Package pdftex.def Info: figures/object_confusion.pdf  used on input line 248.
 (pdftex.def)             Requested size: 363.68529pt x 167.85397pt.
 <figures/object_mistakes.pdf, id=137, 469.755pt x 99.7326pt>
 File: figures/object_mistakes.pdf Graphic file (type pdf)
 <use figures/object_mistakes.pdf>
-Package pdftex.def Info: figures/object_mistakes.pdf  used on input line 256.
+Package pdftex.def Info: figures/object_mistakes.pdf  used on input line 255.
 (pdftex.def)             Requested size: 425.08147pt x 90.24852pt.
 <figures/object_road_resnet18.jpg, id=140, 469.755pt x 141.6492pt>
 File: figures/object_road_resnet18.jpg Graphic file (type jpg)
 <use figures/object_road_resnet18.jpg>
-Package pdftex.def Info: figures/object_road_resnet18.jpg  used on input line 285.
+Package pdftex.def Info: figures/object_road_resnet18.jpg  used on input line 284.
 (pdftex.def)             Requested size: 340.06805pt x 102.5428pt.
  [4 <./figures/object_learning_curves.pdf>] [5 <./figures/object_confusion.pdf> <./figures/object_mistakes.pdf> <./figures/object_road_resnet18.jpg>]
 <figures/sign_matching.jpg, id=207, 501.072pt x 227.249pt>
 File: figures/sign_matching.jpg Graphic file (type jpg)
 <use figures/sign_matching.jpg>
-Package pdftex.def Info: figures/sign_matching.jpg  used on input line 323.
+Package pdftex.def Info: figures/sign_matching.jpg  used on input line 322.
 (pdftex.def)             Requested size: 236.15797pt x 107.10522pt.
 <figures/full_system.jpg, id=209, 501.072pt x 265.793pt>
 File: figures/full_system.jpg Graphic file (type jpg)
 <use figures/full_system.jpg>
-Package pdftex.def Info: figures/full_system.jpg  used on input line 333.
+Package pdftex.def Info: figures/full_system.jpg  used on input line 332.
 (pdftex.def)             Requested size: 396.74365pt x 210.45273pt.
  [6 <./figures/sign_matching.jpg> <./figures/full_system.jpg>]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 350.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 349.
  (C:\Users\ali\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [7{C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}] [8] (report.aux)
@@ -676,13 +676,13 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 Here is how much of TeX's memory you used:
  21280 strings out of 467866
  400994 string characters out of 5419294
- 802233 words of memory out of 5000000
+ 802232 words of memory out of 5000000
  49743 multiletter control sequences out of 15000+600000
  692122 words of font info for 78 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,9n,94p,570b,812s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,9n,94p,787b,812s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr12.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/lmtt10.pfb>
-Output written on report.pdf (8 pages, 2006078 bytes).
+Output written on report.pdf (8 pages, 2006219 bytes).
 PDF statistics:
  302 PDF objects out of 1000 (max. 8388607)
  52 named destinations out of 1000 (max. 500000)
