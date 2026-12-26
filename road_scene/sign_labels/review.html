@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road Scene Analyzer · Label review</title>
+<style>
+* {box-sizing:border-box}
+body {margin:30px auto;padding:0 18px;max-width:1020px;background:#101921;color:#eef5fa;font:16px/1.5 system-ui}
+h1 {font-size:24px;margin:0}
+p {color:#c1d3e1;margin:8px 0}
+button, select, input::file-selector-button {background:#253749;color:inherit;border:1px solid #4a6277;border-radius:6px;font:inherit;padding:7px 12px;cursor:pointer}
+button:disabled {opacity:.45;cursor:default}
+button:hover:enabled {border-color:white}
+#save {background:#8fe2cc;color:#102d32;margin-left:auto}
+.bar {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+select {flex:1;min-width:0}
+canvas {display:block;width:100%;height:auto;background:#070e14;border-radius:8px;touch-action:manipulation}
+#status {color:#8fe2cc}
+#coords {font:14px/1.5 monospace}
+</style>
+<h1>Road Scene Analyzer · Label review</h1>
+<p id="intro">Open <b>sign_annotations.csv</b> from this folder or reload a previously exported CSV.</p>
+<input type="file" id="file" accept=".csv">
+<main hidden>
+  <div class="bar">
+    <button id="prev">Previous</button><select id="rows" aria-label="Annotation"></select><button id="next">Next</button>
+  </div>
+  <label><input type="checkbox" id="reveal"> Show AI draft outlines</label>
+  <p id="status" role="status"></p>
+  <canvas width="1440" height="720" aria-label="Selected region of the original image"></canvas>
+  <p id="coords"></p>
+  <div class="bar">
+    <button id="zoom">Full photo</button><button id="label">Label by hand</button>
+    <button id="undo" disabled>Undo click</button><button id="save">Export CSV</button>
+  </div>
+  <p>For independent labels, start with “Label by hand” before reviewing each draft.
+  Click top left, top right, bottom right, then bottom left. Four clicks replace one row.
+  Export before closing. Only completed hand labels change their source to <code>human_clicks</code>.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d')
+const menu = $('rows')
+const header = 'target_id,role,image_path,kind,tl_x,tl_y,tr_x,tr_y,br_x,br_y,bl_x,bl_y,source'
+let rows = [], photo, view, full = false, clicks = null, changed = false
+const current = () => rows[menu.selectedIndex]
+const points = row => [4,6,8,10].map(k => [+row[k], +row[k+1]])
+function valid(p) {
+  return p.every(([x,y],i) => {
+    const [a,b] = p[(i+1)%4], [c,d] = p[(i+2)%4]
+    return (a-x)*(d-y) > (b-y)*(c-x)
+  })
+}
+function load(text) {
+  const [first,...lines] = text.trim().split(/\r?\n/)
+  const parsed = lines.map(line => line.split(','))
+  if (first !== header || !parsed.length || parsed.some(r => r.length !== 13 ||
+      !/^(signs\/\d{6}|references\/yellow_sign)\.png$/.test(r[2]) || !valid(points(r)))) {
+    alert('Choose a sign annotation CSV with the original columns and clockwise corners.')
+    return
+  }
+  if (changed && !confirm('Discard unexported labels?')) return
+  rows = parsed
+  changed = false
+  menu.replaceChildren(...rows.map((r,i) => new Option(
+    (i+1)+' / '+rows.length+'   ·   '+r[2].split('/')[1]+'   ·   '+r[0].replaceAll('_',' ')+'   ·   '+r[1], i)))
+  document.querySelector('main').hidden = false
+  select(0)
+}
+function select(i) {
+  menu.selectedIndex = i
+  full = false
+  clicks = null
+  $('prev').disabled = !i
+  $('next').disabled = i === rows.length-1
+  $('label').disabled = true
+  $('undo').disabled = true
+  $('save').disabled = false
+  $('coords').textContent = ''
+  $('status').textContent = 'Loading…'
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  const image = photo = new Image()
+  image.onload = () => { if (photo === image) { $('label').disabled = false; draw() } }
+  image.onerror = () => { $('status').textContent = 'Could not open '+current()[2] }
+  image.src = '../'+current()[2]
+}
+function draw() {
+  if (!photo.naturalWidth) return
+  const row = current(), p = points(row), W = canvas.width, H = canvas.height
+  const x = p.map(t=>t[0]), y = p.map(t=>t[1])
+  const dx = Math.max(...x)-Math.min(...x), dy = Math.max(...y)-Math.min(...y)
+  const s = full ? Math.min(W/photo.width,H/photo.height) : Math.min(W/(dx+20), H/(dy+20))*.76
+  const ox = W/2-s*(full ? photo.width/2 : Math.min(...x)+dx/2+.5)
+  const oy = H/2-s*(full ? photo.height/2 : Math.min(...y)+dy/2+.5)
+  view = {s,ox,oy}
+  ctx.clearRect(0,0,W,H)
+  ctx.imageSmoothingEnabled = full
+  ctx.drawImage(photo,ox,oy,photo.width*s,photo.height*s)
+  const shown = clicks !== null ? clicks : (row[12] === 'ai_draft' && !$('reveal').checked ? [] : p)
+  ctx.fillStyle = ctx.strokeStyle = row[12] === 'ai_draft' && !clicks ? '#ffcc53' : '#55ffdd'
+  ctx.font = 'bold 20px system-ui'
+  ctx.shadowColor = 'black'
+  ctx.shadowBlur = 4
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  const screen = shown.map(([a,b]) => [ox+(a+.5)*s,oy+(b+.5)*s])
+  screen.forEach(([a,b]) => ctx.lineTo(a,b))
+  if (screen.length === 4) ctx.closePath()
+  ctx.stroke()
+  screen.forEach(([a,b],i) => {
+    ctx.beginPath()
+    ctx.arc(a,b,5,0,Math.PI*2)
+    ctx.fill()
+    ctx.fillText(['TL','TR','BR','BL'][i],a+9,b-8)
+  })
+  ctx.shadowBlur = 0
+  $('status').textContent = row[3]+' · '+(clicks ? 'Click '+['top left','top right','bottom right','bottom left'][clicks.length] :
+    (row[12] === 'ai_draft' ? 'AI draft' : 'Hand labeled'))+' · '+rows.filter(r=>r[12]==='human_clicks').length+' of '+rows.length+' hand labeled'
+  $('coords').textContent = shown.map(([a,b],i) => ['TL','TR','BR','BL'][i]+' ('+a+', '+b+')').join('    ')
+  $('zoom').textContent = full ? 'Zoom to target' : 'Full photo'
+  $('label').textContent = clicks ? 'Cancel' : 'Label by hand'
+  $('undo').disabled = !clicks?.length
+  $('save').disabled = clicks !== null
+  menu.disabled = clicks !== null
+  $('prev').disabled = clicks !== null || menu.selectedIndex === 0
+  $('next').disabled = clicks !== null || menu.selectedIndex === rows.length-1
+  canvas.style.cursor = clicks ? 'crosshair' : 'default'
+}
+$('file').onchange = async e => { if (e.target.files.length) load(await e.target.files[0].text()) }
+$('prev').onclick = () => select(menu.selectedIndex-1)
+$('next').onclick = () => select(menu.selectedIndex+1)
+menu.onchange = () => select(menu.selectedIndex)
+$('zoom').onclick = () => { full = !full; draw() }
+$('reveal').onchange = draw
+$('label').onclick = () => { clicks = clicks ? null : []; draw() }
+$('undo').onclick = () => { clicks.pop(); draw() }
+canvas.onclick = e => {
+  if (!clicks) return
+  const box = canvas.getBoundingClientRect(), {s,ox,oy} = view
+  const x = Math.floor(((e.clientX-box.left)*canvas.width/box.width-ox)/s)
+  const y = Math.floor(((e.clientY-box.top)*canvas.height/box.height-oy)/s)
+  if (x<0 || x>=photo.width || y<0 || y>=photo.height) return
+  clicks.push([x,y])
+  if (clicks.length === 4) {
+    if (!valid(clicks)) {
+      clicks.pop()
+      alert('Corners must form a convex clockwise outline. Undo or retry the last click.')
+    } else {
+      current().splice(4,9,...clicks.flat(),'human_clicks')
+      changed = true
+      clicks = null
+    }
+  }
+  draw()
+}
+$('save').onclick = () => {
+  const a = document.createElement('a')
+  const data = [header,...rows.map(r => r.join(','))].join('\n')+'\n'
+  a.href = URL.createObjectURL(new Blob([data],{type:'text/csv'}))
+  a.download = 'sign_annotations_reviewed.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href),1000)
+  changed = false
+}
+window.onbeforeunload = e => { if (changed) { e.preventDefault(); e.returnValue = true } }
+if (location.protocol.startsWith('http')) {
+  fetch('sign_annotations.csv').then(r => r.ok ? r.text() : '').then(s => { if (s && !rows.length) load(s) })
+}
+</script>
+</html>

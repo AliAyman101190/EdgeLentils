@@ -169,6 +169,20 @@ python road_scene/object_classifier.py
 python road_scene/sign_matcher.py
 ```
 
+### Road sign localization
+
+Run `python road_scene/sign_evaluation.py` from the project root with OpenCV, NumPy and Matplotlib,
+or run section 6 of [sign_matching.ipynb](road_scene/sign_matching.ipynb) from `road_scene/`.
+The seven road pairs use the included images and [team-approved, AI-assisted labels](road_scene/sign_labels/README.md).
+The matcher was tried during selection, so these are exploratory results. All seven views meet the mild
+perspective rule. Section 4 uses HPatches for the comparison with stronger viewpoints.
+
+Both methods localized 3 of 7 signs (42.9%) within 5% of the labeled diagonal. Mean corner error on
+those three detections was 0.80 px for affine and 0.82 px for homography. The four rejected searches
+count as failures. See [predictions](road_scene/sign_results/sign_evaluation.csv),
+[metrics](road_scene/sign_results/sign_metrics.json), [detections](road_scene/sign_results/localized.png)
+and [rejections](road_scene/sign_results/failures.png).
+
 ---
 
 # EdgeADAS

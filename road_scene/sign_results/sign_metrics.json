@@ -1,0 +1,90 @@
+{
+  "opencv": "4.11.0",
+  "max_relative_error_exclusive": 0.05,
+  "strong_side_ratio_min": 1.3333333333333333,
+  "relative_error": "Mean of four corner distances divided by annotated TL-BR diagonal",
+  "aggregation": "Errors over detections only. Success rate and median_inliers include rejections.",
+  "annotation_sources": [
+    "ai_draft"
+  ],
+  "matcher": {
+    "RATIO": 0.75,
+    "RANSAC_LIMIT": 5.0,
+    "MIN_POINTS": 15,
+    "MIN_AREA": 400,
+    "SMALL_SIGN": 250,
+    "ENLARGE": 3
+  },
+  "all": {
+    "affine": {
+      "pairs": 7,
+      "detections": 3,
+      "successes": 3,
+      "success_rate": 0.42857142857142855,
+      "mean_error_px": 0.8045389254887899,
+      "median_error_px": 0.5895799994468689,
+      "mean_relative_error": 0.007620572084985126,
+      "median_inliers": 9.0,
+      "median_inliers_detected": 62.0
+    },
+    "homography": {
+      "pairs": 7,
+      "detections": 3,
+      "successes": 3,
+      "success_rate": 0.42857142857142855,
+      "mean_error_px": 0.8201134006182352,
+      "median_error_px": 0.6049944162368774,
+      "mean_relative_error": 0.007780748157496552,
+      "median_inliers": 9.0,
+      "median_inliers_detected": 60.0
+    }
+  },
+  "mild": {
+    "affine": {
+      "pairs": 7,
+      "detections": 3,
+      "successes": 3,
+      "success_rate": 0.42857142857142855,
+      "mean_error_px": 0.8045389254887899,
+      "median_error_px": 0.5895799994468689,
+      "mean_relative_error": 0.007620572084985126,
+      "median_inliers": 9.0,
+      "median_inliers_detected": 62.0
+    },
+    "homography": {
+      "pairs": 7,
+      "detections": 3,
+      "successes": 3,
+      "success_rate": 0.42857142857142855,
+      "mean_error_px": 0.8201134006182352,
+      "median_error_px": 0.6049944162368774,
+      "mean_relative_error": 0.007780748157496552,
+      "median_inliers": 9.0,
+      "median_inliers_detected": 60.0
+    }
+  },
+  "strong": {
+    "affine": {
+      "pairs": 0,
+      "detections": 0,
+      "successes": 0,
+      "success_rate": null,
+      "mean_error_px": null,
+      "median_error_px": null,
+      "mean_relative_error": null,
+      "median_inliers": null,
+      "median_inliers_detected": null
+    },
+    "homography": {
+      "pairs": 0,
+      "detections": 0,
+      "successes": 0,
+      "success_rate": null,
+      "mean_error_px": null,
+      "median_error_px": null,
+      "mean_relative_error": null,
+      "median_inliers": null,
+      "median_inliers_detected": null
+    }
+  }
+}
