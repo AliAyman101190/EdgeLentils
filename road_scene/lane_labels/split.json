@@ -1,0 +1,55 @@
+{
+  "about": "KITTI Road um photos, grouped by street. The test photos are the same 48 as in lane_preprocessing.ipynb",
+  "right_edge": "paint = a solid line on the right side of the lane, unknown = a curb, grass or mixed, so it is not used as a label",
+  "left_edge": "paint unless it says unknown. unknown = mostly a crack, so it is not used as a label",
+  "off_road": "background unless it says unknown. unknown = bike paths or other roads with their own paint, so it is not used",
+  "streets": [
+    {"split": "val", "first": 6, "last": 9, "right_edge": "unknown"},
+    {"split": "train", "first": 10, "last": 18, "right_edge": "unknown", "off_road": "unknown"},
+    {"split": "unused", "first": 19, "last": 19, "reason": "a stop line crosses the lane"},
+    {"split": "train", "first": 20, "last": 23, "right_edge": "unknown", "off_road": "unknown"},
+    {"split": "val", "first": 41, "last": 44, "right_edge": "unknown", "left_edge": "unknown"},
+    {"split": "train", "first": 45, "last": 60, "right_edge": "unknown"},
+    {"split": "unused", "first": 61, "last": 62, "reason": "the same drive as test photos 63-69, about 200 m away"},
+    {"split": "train", "first": 79, "last": 83, "right_edge": "unknown"},
+    {"split": "val", "first": 93, "last": 94, "right_edge": "paint"},
+    {"split": "test", "first": 0, "last": 5},
+    {"split": "test", "first": 24, "last": 40},
+    {"split": "test", "first": 63, "last": 78},
+    {"split": "test", "first": 84, "last": 92}
+  ],
+  "unmarked": {
+    "split": "train", "first": 73, "last": 97,
+    "about": "KITTI Road uu photos of streets without lane paint, used only as background. Their calibration belongs to another recording day than the test photos, which does not prove that the streets differ"
+  },
+  "traced": [
+    {"split": "unused", "first": 88, "last": 89, "reason": "training on them did not help on validation"},
+    {"split": "val", "first": 90, "last": 95}
+  ],
+  "traced_about": "KITTI Road umm photos. KITTI has no lane area for them, so their lines were traced and the cells are in traced_cells.json",
+  "overlap_check": {
+    "method": "Every KITTI Road photo is an exact copy of a KITTI raw frame (same checksum), so photo_positions.csv has its drive and GPS position",
+    "result": "No training or validation photo shares a drive with a test photo or is within 300 m of one. Training and validation share no drive, but um 10-18 are 164-274 m from um 9",
+    "test_photos_opened": "The test images were also compared with the other photos (SIFT matches and side by side) only to look for shared streets. The test clicks and KITTI's lane areas were opened separately, to check the clicks. No model was run on the test photos"
+  },
+  "corrections_about": "Cells (row, column) where the automatic label was wrong. background = a seam, shadow edge or light spot, ignore = not clear",
+  "corrections": {
+    "um_000006": {"background": [[19, 28], [19, 29], [19, 30], [19, 31], [20, 29], [22, 25]],
+                  "ignore": [[16, 32], [18, 29], [18, 30], [20, 27], [21, 26]]},
+    "um_000007": {"background": [[22, 24], [22, 26], [22, 27], [23, 26]], "ignore": [[17, 31]]},
+    "um_000009": {"background": [[19, 28], [19, 30], [20, 27], [20, 28], [21, 29]], "ignore": [[17, 32], [19, 29]]},
+    "um_000011": {"background": [[18, 30], [18, 31], [19, 29], [19, 30], [20, 28], [20, 29]],
+                  "ignore": [[21, 27], [22, 27]]},
+    "um_000012": {"background": [[22, 27]]},
+    "um_000015": {"ignore": [[22, 24], [23, 24]]},
+    "um_000020": {"background": [[22, 27]]},
+    "um_000081": {"ignore": [[23, 26]]},
+    "um_000093": {"ignore": [[18, 48], [23, 23]]},
+    "um_000094": {"ignore": [[12, 38]]},
+    "uu_000082": {"ignore": [[12, 32], [12, 33], [12, 34], [13, 32], [13, 33], [13, 34], [14, 32], [14, 33], [14, 34],
+                             [15, 32], [15, 33], [15, 34]]},
+    "uu_000095": {"ignore": [[14, 32], [14, 33], [15, 28], [15, 29], [15, 30], [15, 31], [15, 32], [15, 33], [15, 34]]}
+  },
+  "seed": 42,
+  "photos_to_click": 30
+}

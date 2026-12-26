@@ -1,0 +1,18 @@
+# Road Scene Analyzer on an Apple Silicon Mac, Python 3.12.
+# requirements.txt is for the Windows + NVIDIA setup. Its numpy 1.23.5 does not support Python 3.12,
+# so this file uses 1.26.4, the version the lane notebooks were run with.
+#
+#   python3.12 -m venv .venv
+#   source .venv/bin/activate
+#   python -m pip install -r requirements-mac.txt
+torch==2.5.1
+torchvision==0.20.1
+opencv-python==4.11.0.86
+numpy==1.26.4
+pyyaml==6.0.2
+matplotlib
+scikit-learn
+ipykernel
+nbconvert
+pytest
+ruff
