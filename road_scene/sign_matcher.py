@@ -157,7 +157,8 @@ def search_photos(photo_files, reference_file, output_dir):
     settings = {"ratio": RATIO, "ransac_limit": RANSAC_LIMIT, "min_points": MIN_POINTS, "min_area": MIN_AREA,
                 "small_sign": SMALL_SIGN, "enlarge": ENLARGE,
                 "H_direction": "reference pixels to photo pixels, (0, 0) at the top left"}
-    (output_dir / "sign_matches.json").write_text(json.dumps({"settings": settings, "results": records}, indent=2))
+    saved = json.dumps({"settings": settings, "results": records}, indent=2)
+    (output_dir / "sign_matches.json").write_text(saved)
     return records
 
 

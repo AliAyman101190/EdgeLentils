@@ -1,6 +1,6 @@
 # Step 3: fit the left and right lane lines with RANSAC, or say that the photo is not clear enough
 #
-# Step 2 is not finished yet, so this file warps the road with the same four corners as step 1.
+# The road is warped with the points saved in road_geometry.json.
 # The bird's-eye picture has no real-world scale: a pixel is not a known number of meters.
 #
 # In your own code:
@@ -18,7 +18,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from lane_preprocess import ROAD_CORNERS, find_lane_pixels
+from lane_preprocess import find_lane_pixels
+from lane_rectify import road_points, warp_road
 
 # The settings used below. Distances are in pixels of the bird's-eye picture
 SEED = 42
@@ -31,34 +32,6 @@ MIN_WIDTH = 0.08          # smallest believable lane width, as a fraction of the
 MAX_WIDTH = 0.55          # largest believable lane width
 WINDOW = 0.04             # how far from the histogram peak a pixel may sit, as a fraction of width
 PEAK_FRACTION = 0.35      # a peak must be at least this fraction of the strongest column on that side
-
-# Where the road corners go in the bird's-eye picture: left, right, and the full height
-DEST_LEFT = 0.25
-DEST_RIGHT = 0.75
-
-
-# The four road corners in pixels, and the rectangle they are mapped to
-def road_points(photo):
-    height, width = photo.shape[:2]
-    source = np.float32(np.array(ROAD_CORNERS) * [width - 1, height - 1])
-    dest = np.float32([
-        [DEST_LEFT * (width - 1), 0],
-        [DEST_RIGHT * (width - 1), 0],
-        [DEST_RIGHT * (width - 1), height - 1],
-        [DEST_LEFT * (width - 1), height - 1],
-    ])
-    return source, dest
-
-
-# Warp the photo or the mask to a bird's-eye view. H maps photo pixels to bird's-eye pixels
-def warp_road(picture, H=None):
-    height, width = picture.shape[:2]
-    if H is None:
-        source, dest = road_points(picture)
-        H = cv2.getPerspectiveTransform(source, dest)
-    flags = cv2.INTER_NEAREST if picture.ndim == 2 else cv2.INTER_LINEAR
-    warped = cv2.warpPerspective(picture, H, (width, height), flags=flags)
-    return warped, H
 
 
 # Pick two points and fit x = a*y + b. Skip a pair that sits on the same row
