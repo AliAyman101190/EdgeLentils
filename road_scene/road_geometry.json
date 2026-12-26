@@ -1,0 +1,18 @@
+{
+  "source_corners": [
+    [0.40, 0.52],
+    [0.60, 0.52],
+    [1.00, 1.00],
+    [0.02, 1.00]
+  ],
+  "dest_corners": [
+    [0.25, 0.00],
+    [0.75, 0.00],
+    [0.75, 1.00],
+    [0.25, 1.00]
+  ],
+  "corner_order": "top left, top right, bottom right, bottom left",
+  "units": "fractions of the photo width and height",
+  "camera": "KITTI Road left color camera",
+  "scale": "arbitrary: no physical measurements were used, so a pixel is not a known number of meters"
+}

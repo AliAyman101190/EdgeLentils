@@ -1,6 +1,7 @@
 # Download 4 scenes from HPatches (Balntas et al., CVPR 2017), used for sign matching
 # Run from the project folder: python road_scene/download_signs.py
-# Each scene has 6 photos (1.ppm to 6.ppm) and the true homography from photo 1 to each other photo (H_1_2 to H_1_6)
+# Each scene has 6 photos (1.ppm to 6.ppm) and the true homography
+# from photo 1 to each other photo (H_1_2 to H_1_6)
 import io
 import urllib.request
 import zipfile

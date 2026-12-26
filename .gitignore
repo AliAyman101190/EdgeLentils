@@ -5,4 +5,5 @@ __pycache__/
 .pytest_cache/
 runs/
 demo_output/
+road_scene/outputs/
 CV Labs/

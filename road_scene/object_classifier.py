@@ -119,7 +119,8 @@ def draw_box(image, box, predicted_class, confidence):
     cv2.rectangle(image, (x, y), (x + w, y + h), color, 2)
     # Write the text above the box, but never above the top of the photo
     text = f"{predicted_class} {confidence:.0%}"
-    cv2.putText(image, text, (max(0, x), max(12, y - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
+    cv2.putText(image, text, (max(0, x), max(12, y - 5)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
 
 
 # ---------- Classify a CSV of boxes ----------
@@ -136,7 +137,8 @@ def classify_csv(model, box_file, photo_dir, output_dir):
         name = row["image_id"]
         # Open each photo only once, whatever its file type
         if name not in photos:
-            files = [f for f in Path(photo_dir).glob(f"{name}.*") if f.suffix.lower() in (".png", ".jpg", ".jpeg")]
+            files = [f for f in Path(photo_dir).glob(f"{name}.*")
+                     if f.suffix.lower() in (".png", ".jpg", ".jpeg")]
             photos[name] = cv2.imread(str(files[0])) if files else None
             if photos[name] is not None:
                 overlays[name] = photos[name].copy()
