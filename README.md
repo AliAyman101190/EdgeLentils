@@ -8,25 +8,41 @@ The program takes a road photo, finds the lane lines, names the objects in given
 
 | Step | Status | Where |
 |---|---|---|
-| 1. Preprocess | Done | branch `feature/preprocess`: `road_scene/lane_preprocess.py` |
-| 2. Rectify the road | Not finished | step 3 currently warps with the step 1 corners |
-| 3. Fit lanes with RANSAC | Done | branch `RANSAC`: `road_scene/lane_fit.py` |
+| 1. Preprocess | Done | `road_scene/lane_preprocess.py` |
+| 2. Rectify the road | Done | `road_scene/lane_rectify.py`, `road_scene/road_geometry.json` |
+| 3. Fit lanes with RANSAC | Done | `road_scene/lane_fit.py` |
 | 4. Lane CNN | Not started | |
 | 5. Recognize road objects | Done | `road_scene/object_classifier.py` |
 | 6. Match a reference | Done | `road_scene/sign_matcher.py` |
 
+### Team tasks
+
+- **Tarek:** step 1, find lane paint pixels. Done.
+- **Salah:** step 2, rectify the road, and step 3, fit lanes with RANSAC. Done.
+- **Zeyad:** step 4, train the lane CNN and use it to filter pixels before RANSAC.
+- **Abdulrahman:** step 5, object CNN, and step 6, sign matching. Done.
+- **Ali:** combine the six steps into one program, run the evaluation, and keep CI green.
+
+### Left to finish for the course
+
+- Combined overlay, CSV, and geometry record from all six steps
+- 30 labeled lane images
+- Six visual examples
+- Report and slides
+
 KITTI Road photos go in `data/raw/kitti_road`. Extract `data_road.zip` so that `data/raw/kitti_road/data_road/training/image_2` exists.
 
-On the `RANSAC` branch, from the project folder:
+From the project folder:
 
 ```powershell
 python road_scene/lane_preprocess.py data/raw/kitti_road/data_road/training/image_2/um_000065.png
+python road_scene/lane_rectify.py data/raw/kitti_road/data_road/training/image_2/um_000065.png
 python road_scene/lane_fit.py data/raw/kitti_road/data_road/training/image_2/um_000065.png
 ```
 
-`lane_fit.py` writes `road_scene/outputs/<name>_overlay.png`, `<name>_topview.png`, and `<name>_lanes.json`. If the photo does not have enough lane pixels, the JSON status is `failed` and the reason is saved with it. The bird's-eye picture has no real-world scale, because no physical measurements are used.
+`lane_rectify.py` reads the four road corners and destination rectangle from `road_scene/road_geometry.json` and writes `road_scene/outputs/<name>_road_corners.png`, `<name>_topview.png`, and `<name>_geometry.json`. `lane_fit.py` writes `road_scene/outputs/<name>_overlay.png`, `<name>_topview.png`, and `<name>_lanes.json`. If the photo does not have enough lane pixels, the JSON status is `failed` and the reason is saved with it. The bird's-eye picture has no real-world scale, because no physical measurements are used.
 
-The object and sign scripts are already on `main`:
+The object and sign scripts:
 
 ```powershell
 python road_scene/object_classifier.py
