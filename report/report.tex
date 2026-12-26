@@ -356,8 +356,24 @@ HSV, homographies and pretrained features performed best. The CNN discarded curb
 
 \subsection{AI Usage Statement}
 
-\todo{For every use: the tool, the exact file or section, the help requested, and what the team checked or changed.
-Include that Claude Code made this report template, and drafted the text and figures of Section 4}
+We used Claude Code and OpenAI Codex to assist with implementation, evaluation, documentation, and reviewing project requirements.
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\setlength{\emergencystretch}{2em}
+\item \textbf{Report preparation (Claude Code).} Claude Code generated the initial \LaTeX{} template (\texttt{report.tex}) and drafted the object classification discussion and figures in Section~4. We revised the content to reflect our experiments and results.
+
+\item \textbf{Project review (OpenAI Codex).} Codex compared our implementation, notebooks, results, and report with the project description. This review identified a gap in the evaluation, which we addressed by adding road sign localization experiments.
+
+\item \textbf{Sign annotation (OpenAI Codex).} Codex helped select KITTI images and generated the sign corner coordinates in \path{sign_labels/sign_annotations.csv}. We visually reviewed and approved the coordinates without changes. Because Codex ran the existing matcher during image selection, we treated these examples as exploratory evaluation cases.
+
+\item \textbf{Sign matching evaluation (OpenAI Codex).} Codex extended Section~6 of \path{sign_matching.ipynb} and implemented \path{sign_evaluation.py}, \path{sign_figures.py}, and \path{tests/test_sign_evaluation.py}. The extension used our existing matcher to compare affine transformations with homographies, calculate localization success rates and corner errors, and generate comparison figures.
+
+\item \textbf{Documentation and presentation (OpenAI Codex).} Codex helped update the README, summarize the additional sign matching results in Section~5.2, update the team contributions in Section~8.1, revise the presentation slides, and draft this statement. It also helped verify that the integrated pipeline produced all four required outputs.
+% Add further disclosures here, including the tool, file or section, requested help, and what the team checked or changed.
+\end{itemize}
+
+The team is responsible for the correctness of the submitted implementation, results, and conclusions, and for understanding and explaining the methods used.
 
 \begin{thebibliography}{9}
 \small
