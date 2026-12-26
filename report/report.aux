@@ -6,68 +6,66 @@
 \citation{coco}
 \citation{hpatches}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The six steps. Gray boxes are inputs and outputs, and blue boxes are the two CNNs.}}{1}{figure.1}\protected@file@percent }
-\newlabel{fig:pipeline}{{1}{1}{The six steps. Gray boxes are inputs and outputs, and blue boxes are the two CNNs}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The six steps. Blue boxes show the CNNs.}}{1}{figure.1}\protected@file@percent }
+\newlabel{fig:pipeline}{{1}{1}{The six steps. Blue boxes show the CNNs}{figure.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Data}{1}{section.2}\protected@file@percent }
 \citation{ransac}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Class counts for both CNNs. We used at most 1,000 training crops per class.}}{2}{table.1}\protected@file@percent }
-\newlabel{tab:counts}{{1}{2}{Class counts for both CNNs. We used at most 1,000 training crops per class}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Counts by split. We capped training at 1,000 object crops per class.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:counts}{{1}{2}{Counts by split. We capped training at 1,000 object crops per class}{table.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Lane Detection}{2}{section.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Preprocessing}{2}{subsection.3.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The color test, the edge test, and the pixels that pass all three tests (KITTI, \texttt  {um\_000065}).}}{2}{figure.2}\protected@file@percent }
-\newlabel{fig:preprocessing}{{2}{2}{The color test, the edge test, and the pixels that pass all three tests (KITTI, \texttt {um\_000065})}{figure.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Grayscale and HSV with three filter settings. We chose the method by its tuning score.}}{2}{table.2}\protected@file@percent }
-\newlabel{tab:preprocessing}{{2}{2}{Grayscale and HSV with three filter settings. We chose the method by its tuning score}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Color, edges and final candidates on \texttt  {um\_000065}.}}{2}{figure.2}\protected@file@percent }
+\newlabel{fig:preprocessing}{{2}{2}{Color, edges and final candidates on \texttt {um\_000065}}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Grayscale and HSV scores. We selected the highest tuning score.}}{2}{table.2}\protected@file@percent }
+\newlabel{tab:preprocessing}{{2}{2}{Grayscale and HSV scores. We selected the highest tuning score}{table.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Bird's-Eye View and RANSAC}{2}{subsection.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fitting the lines on \texttt  {um\_000065}. In (b), blue pixels are inliers, orange ones are outliers, and gray ones are not used.}}{3}{figure.3}\protected@file@percent }
-\newlabel{fig:ransac}{{3}{3}{Fitting the lines on \texttt {um\_000065}. In (b), blue pixels are inliers, orange ones are outliers, and gray ones are not used}{figure.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Results on \texttt  {um\_000078}, \texttt  {um\_000002}, and \texttt  {um\_000085}, with our labels in yellow. In (b) the lines follow a painted arrow and a line behind the curb. In (c) a zebra crossing gives a lane that is too narrow.}}{3}{figure.4}\protected@file@percent }
-\newlabel{fig:examples}{{4}{3}{Results on \texttt {um\_000078}, \texttt {um\_000002}, and \texttt {um\_000085}, with our labels in yellow. In (b) the lines follow a painted arrow and a line behind the curb. In (c) a zebra crossing gives a lane that is too narrow}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fitting \texttt  {um\_000065}. Blue marks inliers, orange outliers and gray unused pixels.}}{2}{figure.3}\protected@file@percent }
+\newlabel{fig:ransac}{{3}{2}{Fitting \texttt {um\_000065}. Blue marks inliers, orange outliers and gray unused pixels}{figure.3}{}}
+\citation{resnet}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Yellow points mark our labels. (b) An arrow and a line behind the curb mislead the fit. (c) A crossing makes the lane too narrow.}}{3}{figure.4}\protected@file@percent }
+\newlabel{fig:examples}{{4}{3}{Yellow points mark our labels. (b) An arrow and a line behind the curb mislead the fit. (c) A crossing makes the lane too narrow}{figure.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Lane CNN}{3}{subsection.3.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Results}{3}{subsection.3.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces The lane fit with and without the CNN. Points in photos without a fit count as missed. In the last photo the right side is hidden. Over all photos with a fit, the mean error is 18.0 pixels without the CNN and 15.3 with it.}}{4}{table.3}\protected@file@percent }
-\newlabel{tab:lane-cnn}{{3}{4}{The lane fit with and without the CNN. Points in photos without a fit count as missed. In the last photo the right side is hidden. Over all photos with a fit, the mean error is 18.0 pixels without the CNN and 15.3 with it}{table.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) The fit without the CNN (orange) and with it (green) on \texttt  {um\_000040}. (b) Accepted cells (blue) and rejected cells (orange) on \texttt  {um\_000074}. The curb is rejected, so in (c) only the fit without the CNN is left.}}{4}{figure.5}\protected@file@percent }
-\newlabel{fig:lane-cnn}{{5}{4}{(a) The fit without the CNN (orange) and with it (green) on \texttt {um\_000040}. (b) Accepted cells (blue) and rejected cells (orange) on \texttt {um\_000074}. The curb is rejected, so in (c) only the fit without the CNN is left}{figure.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Object Classification}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Models}{4}{subsection.4.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces The four models. The last column counts only the weights that we trained.}}{4}{table.4}\protected@file@percent }
-\newlabel{tab:object-models}{{4}{4}{The four models. The last column counts only the weights that we trained}{table.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Results}{5}{subsection.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Results on the test crops.}}{5}{table.5}\protected@file@percent }
-\newlabel{tab:object-results}{{5}{5}{Results on the test crops}{table.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Loss (top) and accuracy (bottom) of the four networks after each epoch. The dot marks the epoch we kept, and the number is the validation loss or accuracy at that epoch.}}{5}{figure.6}\protected@file@percent }
-\newlabel{fig:object-curves}{{6}{5}{Loss (top) and accuracy (bottom) of the four networks after each epoch. The dot marks the epoch we kept, and the number is the validation loss or accuracy at that epoch}{figure.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Confusion matrices on the test crops. The numbers are counts, and darker cells hold a larger share of the true class.}}{6}{figure.7}\protected@file@percent }
-\newlabel{fig:object-confusion}{{7}{6}{Confusion matrices on the test crops. The numbers are counts, and darker cells hold a larger share of the true class}{figure.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Six ResNet-18 mistakes, written as true class $\rightarrow $ predicted class. (a) The person is almost as dark as the background. (b) Only a small part of the motorcycle is visible. (c) The van is large and covered in advertisements. (d) A person covers part of the vehicle. (e) The parking machine is flat and boxy, like a bus. (f) A person stands in front of the bus.}}{6}{figure.8}\protected@file@percent }
-\newlabel{fig:object-mistakes}{{8}{6}{Six ResNet-18 mistakes, written as true class $\rightarrow $ predicted class. (a) The person is almost as dark as the background. (b) Only a small part of the motorcycle is visible. (c) The van is large and covered in advertisements. (d) A person covers part of the vehicle. (e) The parking machine is flat and boxy, like a bus. (f) A person stands in front of the bus}{figure.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Test accuracy by the shorter side of the box, in pixels.}}{6}{table.6}\protected@file@percent }
-\newlabel{tab:object-difficulty}{{6}{6}{Test accuracy by the shorter side of the box, in pixels}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Missing fits count as misses. One right side was hidden. Mean error on successful fits was 18.0 px without filtering and 15.3 px with it.}}{3}{table.3}\protected@file@percent }
+\newlabel{tab:lane-cnn}{{3}{3}{Missing fits count as misses. One right side was hidden. Mean error on successful fits was 18.0 px without filtering and 15.3 px with it}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) Classical fit in orange and filtered fit in green. (b) Accepted cells in blue and rejected cells in orange. (c) Removing the curb prevents a fit.}}{3}{figure.5}\protected@file@percent }
+\newlabel{fig:lane-cnn}{{5}{3}{(a) Classical fit in orange and filtered fit in green. (b) Accepted cells in blue and rejected cells in orange. (c) Removing the curb prevents a fit}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Object Classification}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Models}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Results}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Results on the test crops.}}{4}{table.4}\protected@file@percent }
+\newlabel{tab:object-results}{{4}{4}{Results on the test crops}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Training and validation curves. Dots mark the selected epochs.}}{4}{figure.6}\protected@file@percent }
+\newlabel{fig:object-curves}{{6}{4}{Training and validation curves. Dots mark the selected epochs}{figure.6}{}}
 \citation{sift}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Our best road photo with ResNet-18 (KITTI, \texttt  {uu\_000049}). We drew the boxes and the model named them. The percentage is how sure the model is.}}{7}{figure.9}\protected@file@percent }
-\newlabel{fig:object-road}{{9}{7}{Our best road photo with ResNet-18 (KITTI, \texttt {uu\_000049}). We drew the boxes and the model named them. The percentage is how sure the model is}{figure.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Sign Matching}{7}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Method}{7}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Results}{7}{subsection.5.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Affine and homography on 20 photos of four walls. The error is a share of the diagonal, and it uses only the photos where the reference was found.}}{7}{table.7}\protected@file@percent }
-\newlabel{tab:signs}{{7}{7}{Affine and homography on 20 photos of four walls. The error is a share of the diagonal, and it uses only the photos where the reference was found}{table.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Test confusion matrices. Shading shows the share of each true class.}}{5}{figure.7}\protected@file@percent }
+\newlabel{fig:object-confusion}{{7}{5}{Test confusion matrices. Shading shows the share of each true class}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces ResNet-18 errors (true $\rightarrow $ predicted) under shadow and occlusion.}}{5}{figure.8}\protected@file@percent }
+\newlabel{fig:object-mistakes}{{8}{5}{ResNet-18 errors (true $\rightarrow $ predicted) under shadow and occlusion}{figure.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Test accuracy by the shorter side of the box, in pixels.}}{5}{table.5}\protected@file@percent }
+\newlabel{tab:object-difficulty}{{5}{5}{Test accuracy by the shorter side of the box, in pixels}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces ResNet-18 got all seven boxes right on \texttt  {uu\_000049}, with 48\% confidence for the pedestrian in shadow.}}{5}{figure.9}\protected@file@percent }
+\newlabel{fig:object-road}{{9}{5}{ResNet-18 got all seven boxes right on \texttt {uu\_000049}, with 48\% confidence for the pedestrian in shadow}{figure.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Sign Matching}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Method}{5}{subsection.5.1}\protected@file@percent }
 \citation{fasterrcnn}
-\citation{resnet}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces (a, b) The outline from the affine model (orange) and from the homography (pink) on the \emph  {strand} wall. (c) The yellow sign in \texttt  {um\_000011}, with the reference in the corner.}}{8}{figure.10}\protected@file@percent }
-\newlabel{fig:signs}{{10}{8}{(a, b) The outline from the affine model (orange) and from the homography (pink) on the \emph {strand} wall. (c) The yellow sign in \texttt {um\_000011}, with the reference in the corner}{figure.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Full System}{8}{section.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Six results of the full system. Lanes are blue, cars green, buses cyan, pedestrians orange, motorcycles yellow, background white, and the sign pink. We drew the boxes in (d), and the detector found the others.}}{8}{figure.11}\protected@file@percent }
-\newlabel{fig:full}{{11}{8}{Six results of the full system. Lanes are blue, cars green, buses cyan, pedestrians orange, motorcycles yellow, background white, and the sign pink. We drew the boxes in (d), and the detector found the others}{figure.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Results}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Alignment on 20 HPatches views. Errors use returned matches only.}}{6}{table.6}\protected@file@percent }
+\newlabel{tab:signs}{{6}{6}{Alignment on 20 HPatches views. Errors use returned matches only}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Affine (orange) and homography (pink) outlines on the strand wall and a KITTI sign.}}{6}{figure.10}\protected@file@percent }
+\newlabel{fig:signs}{{10}{6}{Affine (orange) and homography (pink) outlines on the strand wall and a KITTI sign}{figure.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Full System}{6}{section.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Lanes are blue, signs pink, cars green, buses cyan, pedestrians orange, motorcycles yellow and background white. Only (d) uses manual boxes.}}{6}{figure.11}\protected@file@percent }
+\newlabel{fig:full}{{11}{6}{Lanes are blue, signs pink, cars green, buses cyan, pedestrians orange, motorcycles yellow and background white. Only (d) uses manual boxes}{figure.11}{}}
 \bibcite{kitti}{1}
 \bibcite{coco}{2}
 \bibcite{hpatches}{3}
 \bibcite{ransac}{4}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion and Conclusion}{9}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8}Contributions and AI Usage}{9}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Team Contributions}{9}{subsection.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}AI Usage Statement}{9}{subsection.8.2}\protected@file@percent }
 \bibcite{sift}{5}
 \bibcite{fasterrcnn}{6}
 \bibcite{resnet}{7}
-\gdef \@abspage@last{10}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion and Conclusion}{7}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Contributions and AI Usage}{7}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Team Contributions}{7}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}AI Usage Statement}{7}{subsection.8.2}\protected@file@percent }
+\gdef \@abspage@last{7}

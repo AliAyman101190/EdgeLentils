@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1798308294.5517 "c:/Users/ali/Desktop/CV_project/EdgeLentils/report/report.tex" "report.pdf" "report" 1798308295.71756 0
+["pdflatex"] 1798313943.73063 "c:/Users/ali/Desktop/CV_project/EdgeLentils/report/report.tex" "report.pdf" "report" 1798313945.85417 0
   "C:/Users/ali/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1798308292 82535 0266753fb37a3d673c1d739765ad059f ""
   "C:/Users/ali/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1775187726 13332893 937f4f0d17c4f14920017142b3e98912 ""
   "C:/Users/ali/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc" 1256929440 2375 baa924870cfb487815765f9094cf3728 ""
@@ -168,7 +168,7 @@
   "C:/Users/ali/AppData/Local/Programs/MiKTeX/tex/latex/rerunfilecheck/rerunfilecheck.sty" 1751104012 9684 a33a14b82ce60d6e77cb9be689d79ee6 ""
   "C:/Users/ali/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/ali/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "c:/Users/ali/Desktop/CV_project/EdgeLentils/report/report.tex" 1798308267 29747 effe2a2d16a092c26460148b258b935b ""
+  "c:/Users/ali/Desktop/CV_project/EdgeLentils/report/report.tex" 1798313943 19423 6cf43c43d85ae97f626dc887c6a9bd77 ""
   "figures/full_system.jpg" 1798308267 538255 0b3670d0d9ccd6a538c2bb98f562571c ""
   "figures/lane_cnn.jpg" 1798308267 139970 1b1a591da344677e9a3b6d166ecc0a89 ""
   "figures/lane_examples.jpg" 1798308267 144100 3fc41c4bd5a0e9568001c15667b9b797 ""
@@ -179,9 +179,9 @@
   "figures/object_mistakes.pdf" 1798303872 71244 d8e936d17f2a9ad1bc4ffd5251367dc8 ""
   "figures/object_road_resnet18.jpg" 1798303872 289705 84eb939b2b0f1aa48f6cb200297dde77 ""
   "figures/sign_matching.jpg" 1798308267 322071 8316e796507aefbff29dbc6f8343b500 ""
-  "report.aux" 1798308295 10683 b19101c435aee9e9a0cc6d2140d90b7f "pdflatex"
-  "report.out" 1798308295 2181 d65db3e03c6e323766c89bfb9c26d480 "pdflatex"
-  "report.tex" 1798308267 29747 effe2a2d16a092c26460148b258b935b ""
+  "report.aux" 1798313945 8037 7e13593447f919131a0ffa7f4f88a629 "pdflatex"
+  "report.out" 1798313945 2181 d65db3e03c6e323766c89bfb9c26d480 "pdflatex"
+  "report.tex" 1798313943 19423 6cf43c43d85ae97f626dc887c6a9bd77 ""
   (generated)
   "report.aux"
   "report.log"

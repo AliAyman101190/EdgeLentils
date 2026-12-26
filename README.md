@@ -15,13 +15,13 @@ The program takes a road photo, finds the lane lines, names the objects in given
 | 5. Recognize road objects | Done | `road_scene/object_classifier.py` |
 | 6. Match a reference | Done | `road_scene/sign_matcher.py` |
 
-### Team tasks
+### Team contributions
 
-- **Tarek:** step 1, find lane paint pixels. Done.
-- **Salah:** step 2, rectify the road, and step 3, fit lanes with RANSAC. Done.
-- **Zeyad:** step 4, train the lane CNN and use it to filter pixels before RANSAC. Done.
-- **Abdulrahman:** step 5, object CNN, and step 6, sign matching. Done.
-- **Ali:** combine the six steps into one program, run the evaluation, and keep CI green.
+- **Ali** preprocessed road images (Step 1) and worked on sign matching (Step 6).
+- **Tarek** rectified the road to produce a bird’s-eye view (Step 2).
+- **SalahEldein** fitted lane boundaries with RANSAC (Step 3).
+- **Ziad** trained the lane CNN to filter candidate pixels (Step 4).
+- **Abdulrahman** trained the object CNN (Step 5), worked on sign matching (Step 6) and integrated all six steps.
 
 ### Set up and run
 
