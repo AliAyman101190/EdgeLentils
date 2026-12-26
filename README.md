@@ -11,7 +11,7 @@ The program takes a road photo, finds the lane lines, names the objects in given
 | 1. Preprocess | Done | `road_scene/lane_preprocess.py` |
 | 2. Rectify the road | Done | `road_scene/lane_rectify.py`, `road_scene/road_geometry.json` |
 | 3. Fit lanes with RANSAC | Done | `road_scene/lane_fit.py` |
-| 4. Lane CNN | Not started | |
+| 4. Lane CNN | Done, but the filter alone does not improve the fit | `road_scene/lane_cnn.ipynb`, `road_scene/lane_filter.py` |
 | 5. Recognize road objects | Done | `road_scene/object_classifier.py` |
 | 6. Match a reference | Done | `road_scene/sign_matcher.py` |
 
@@ -19,14 +19,13 @@ The program takes a road photo, finds the lane lines, names the objects in given
 
 - **Tarek:** step 1, find lane paint pixels. Done.
 - **Salah:** step 2, rectify the road, and step 3, fit lanes with RANSAC. Done.
-- **Zeyad:** step 4, train the lane CNN and use it to filter pixels before RANSAC.
+- **Zeyad:** step 4, train the lane CNN and use it to filter pixels before RANSAC. Done.
 - **Abdulrahman:** step 5, object CNN, and step 6, sign matching. Done.
 - **Ali:** combine the six steps into one program, run the evaluation, and keep CI green.
 
 ### Left to finish for the course
 
 - Combined overlay, CSV, and geometry record from all six steps
-- 30 labeled lane images
 - Six visual examples
 - Report and slides
 
@@ -41,6 +40,71 @@ python road_scene/lane_fit.py data/raw/kitti_road/data_road/training/image_2/um_
 ```
 
 `lane_rectify.py` reads the four road corners and destination rectangle from `road_scene/road_geometry.json` and writes `road_scene/outputs/<name>_road_corners.png`, `<name>_topview.png`, and `<name>_geometry.json`. `lane_fit.py` writes `road_scene/outputs/<name>_overlay.png`, `<name>_topview.png`, and `<name>_lanes.json`. If the photo does not have enough lane pixels, the JSON status is `failed` and the reason is saved with it. The bird's-eye picture has no real-world scale, because no physical measurements are used.
+
+### Step 4: lane CNN
+
+`lane_cnn.ipynb` trains a small CNN that looks at the 48x48 patch around each marked cell and decides if it is lane paint. `lane_filter.py` removes the rejected pixels, and `fit_lanes(photo, mask)` fits the lines on the rest. Without a mask, `fit_lanes` works as before.
+
+The combined program `main.py` uses the filter, with the plain fit as backup. `--lanes cnn` uses only the filter and `--lanes plain` skips it. The saved geometry file says which method gave the lines:
+
+```powershell
+python road_scene/main.py data/raw/kitti_road/data_road/training/image_2/um_000041.png --lanes backup
+```
+
+The labels are in `road_scene/lane_labels`. The training labels are approximate: most were made from KITTI's lane areas and then corrected. Training and validation photos never share a drive with a test photo and are at least 300 m away from all of them. The 30 test photos were clicked by hand with `label_lanes.py`. `um_000005`, `um_000065` and `um_000071` were clicked again after a check, before the test.
+
+The test ran after the model and its threshold were final, and nothing was tuned afterwards. `python road_scene/lane_compare.py --summary` prints the saved results again. A click counts as found if the fitted line is within 20 pixels of it, and a failed fit finds nothing:
+
+| 30 test photos | Without CNN | With CNN |
+|---|---:|---:|
+| Photos fitted | 27 | 23 |
+| All clicks found (287) | 71.8% | 65.5% |
+| Left paint (148) | 76.4% | 66.9% |
+| Right paint (70) | 92.9% | 92.9% |
+| Right curb (69) | 40.6% | 34.8% |
+| Mean absolute error, each method's own fitted photos | 18.0 px (27 photos) | 15.3 px (23 photos) |
+| Mean absolute error, the 22 photos fitted by both | 13.7 px | 14.9 px |
+
+The result depends on the right side of the lane:
+
+| Right side | Photos | Clicks found without CNN | Clicks found with CNN |
+|---|---:|---:|---:|
+| Painted line | 14 | 123 of 140 | 126 of 140 |
+| Curb | 15 | 78 of 142 | 62 of 142 |
+| Hidden | 1 | 5 of 5 | 0 of 5 |
+
+So the CNN does no harm where both sides are painted (the 3 extra clicks are all in one photo), and it loses fits where the right side is a curb.
+
+Only cells with a clear label count for the patch results, 962 of 3,932:
+
+| Test patches | Accepted | Rejected |
+|---|---:|---:|
+| Lane (838) | 726 | 112 |
+| Background (124) | 38 | 86 |
+
+Precision is 95.0% and recall is 86.6%. Accepting every patch would already give 87.1% precision, because most of these patches are lane.
+
+The CNN learned paint, not curbs, and the fit needs both sides. In four of the five photos that lost their fit, almost no pixels were left on the right: in `um_000074` and `um_000091` the right side is a curb, and in `um_000071` and `um_000072` the old right line was an asphalt seam.
+
+The backup was added after the test, so it only has validation results. On the 10 `um` validation photos, compared with KITTI's lane sides:
+
+| Validation | Plain | CNN filter | CNN filter with backup |
+|---|---:|---:|---:|
+| Photos fitted | 7 of 10 | 6 of 10 | 8 of 10 |
+| Points found | 42 of 94 | 38 of 94 | 48 of 94 |
+
+Median time per photo on 16 validation photos (1242x375 and 1241x376, Apple M5 Pro, CPU only): 10 ms for the plain fit, 24 ms with the CNN filter, 28 ms with the backup.
+
+Examples are in `road_scene/lane_examples`, without the CNN on top and with it below:
+
+| Photo | Clicks found, without and with CNN | What happens |
+|---|---|---|
+| `um_000067` | 10 and 10 of 10 | Easy: both sides are painted |
+| `um_000040` | 7 and 10 of 10 | Better: the left line moves onto the paint |
+| `um_000002` | 0 and 5 of 10 | Difficult: one side is found, the other is still wrong |
+| `um_000074` | 10 and 0 of 10 | Failed: the curb is removed |
+| `um_000091` | 6 and 0 of 10 | Failed: the curb is removed |
+| `um_000071` | 5 and 0 of 7 | Failed: the seam is removed, and the good left line is lost with it |
 
 The object and sign scripts:
 
