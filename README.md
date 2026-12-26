@@ -45,11 +45,10 @@ python road_scene/lane_fit.py data/raw/kitti_road/data_road/training/image_2/um_
 
 `lane_cnn.ipynb` trains a small CNN that looks at the 48x48 patch around each marked cell and decides if it is lane paint. `lane_filter.py` removes the rejected pixels, and `fit_lanes(photo, mask)` fits the lines on the rest. Without a mask, `fit_lanes` works as before.
 
-For the combined program, use the filter with the plain fit as backup:
+The combined program `main.py` uses the filter, with the plain fit as backup. `--lanes cnn` uses only the filter and `--lanes plain` skips it. The saved geometry file says which method gave the lines:
 
-```python
-from lane_filter import fit_lanes_with_cnn, load_model
-result = fit_lanes_with_cnn(load_model(), photo)    # result["method"] is "cnn" or "plain"
+```powershell
+python road_scene/main.py data/raw/kitti_road/data_road/training/image_2/um_000041.png --lanes backup
 ```
 
 The labels are in `road_scene/lane_labels`. The training labels are approximate: most were made from KITTI's lane areas and then corrected. Training and validation photos never share a drive with a test photo and are at least 300 m away from all of them. The 30 test photos were clicked by hand with `label_lanes.py`. `um_000005`, `um_000065` and `um_000071` were clicked again after a check, before the test.

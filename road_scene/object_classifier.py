@@ -1,13 +1,12 @@
 # Name the object inside each supplied box: background, car, motorcycle, bus or pedestrian
+# The models were trained in object_cnn.ipynb
 #
-# In your own code:
-#     from object_classifier import load_model, classify_box
-#     model = load_model("resnet18")
-#     image = cv2.imread("road_01.jpg")
-#     predicted_class, confidence, status = classify_box(model, image, [360, 310, 140, 110])
-#
-# For a whole CSV of boxes, run this from the project folder:
+# Run it on a CSV of boxes, from the project folder:
 #     python road_scene/object_classifier.py
+#
+# Or use it in your own code:
+#     model = load_model("resnet18")
+#     name, confidence, status = classify_box(model, cv2.imread("road_01.jpg"), [360, 310, 140, 110])
 import argparse
 import csv
 import json
@@ -20,16 +19,13 @@ from torchvision.models import ResNet18_Weights, resnet18
 from torchvision.transforms import Normalize, Resize
 
 HERE = Path(__file__).resolve().parent
-# The models with the pedestrian class. For the older 4-class models, change this to "models"
 MODEL_DIR = HERE / "models_pedestrian"
 CLASSES = json.loads((MODEL_DIR / "settings.json").read_text())["classes"]
 
-# Box colors in OpenCV's blue, green, red order. Failed boxes are red
+# Box colors, in OpenCV's blue, green, red order
 COLORS = {"background": (255, 255, 255), "car": (0, 255, 0), "motorcycle": (0, 255, 255),
-          "bus": (255, 255, 0), "pedestrian": (0, 165, 255), "": (0, 0, 255)}
+          "bus": (255, 255, 0), "pedestrian": (0, 165, 255)}
 
-
-# ---------- Models (the same networks as in the notebook) ----------
 
 # One block: find patterns, steady the values, keep the positive ones, then halve the size
 def conv_block(channels_in, channels_out):
@@ -40,7 +36,7 @@ def conv_block(channels_in, channels_out):
     )
 
 
-# Our own CNN
+# Our own CNN, the same as in the notebook
 def build_cnn():
     return nn.Sequential(
         conv_block(3, 16), conv_block(16, 32), conv_block(32, 64),
@@ -49,12 +45,11 @@ def build_cnn():
     )
 
 
-# Load a trained model: "resnet18" (pretrained), "cnn_aug" or "cnn" (our own)
+# Load a trained model: "resnet18" (pretrained), or our own "cnn" or "cnn_aug"
 def load_model(name="resnet18"):
     if name == "resnet18":
-        # The ImageNet weights come from torchvision (about 45 MB, downloaded once)
+        # ResNet-18 with its ImageNet weights, and the last layer that we trained
         resnet = resnet18(weights=ResNet18_Weights.DEFAULT)
-        # Replace the last layer with the one we trained
         resnet.fc = nn.Linear(512, len(CLASSES))
         resnet.fc.load_state_dict(torch.load(MODEL_DIR / "resnet18_last_layer.pt", map_location="cpu"))
         model = nn.Sequential(
@@ -62,16 +57,11 @@ def load_model(name="resnet18"):
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
             resnet,
         )
-    elif name in ("cnn", "cnn_aug"):
+    else:
         model = build_cnn()
         model.load_state_dict(torch.load(MODEL_DIR / f"{name}.pt", map_location="cpu"))
-    else:
-        raise ValueError(f"Unknown model: {name}")
-    # eval() switches batch normalization from training to prediction
     return model.eval()
 
-
-# ---------- Classify one box ----------
 
 # Cut out a box, add black bars to make it square, and resize it to 64x64
 def make_crop(image, x, y, w, h, size=64):
@@ -84,79 +74,70 @@ def make_crop(image, x, y, w, h, size=64):
     return cv2.resize(square, (size, size), interpolation=cv2.INTER_AREA)
 
 
-# image: a photo from cv2.imread, so its colors are in blue, green, red order
-# box:   x, y, width, height in pixels, with (0, 0) at the top left of the photo
-# Returns the class, how sure the model is (0 to 1), and "processed" or "failed"
+# Return the class, how sure the model is (0 to 1), and "processed" or "failed"
+# image comes from cv2.imread, and box is x, y, width, height in pixels
 def classify_box(model, image, box):
-    # A missing photo or a box that is not four numbers cannot be classified
     try:
         x, y, w, h = [int(round(float(v))) for v in box]
-    except (TypeError, ValueError, OverflowError):
-        return "", 0.0, "failed"
-    if image is None:
-        return "", 0.0, "failed"
-
-    # Neither can a box that is empty or completely outside the photo
-    height, width = image.shape[:2]
+        height, width = image.shape[:2]
+    except (TypeError, ValueError, OverflowError, AttributeError):
+        return "", 0.0, "failed"    # the photo is missing, or the box is not four numbers
     if w < 1 or h < 1 or x >= width or y >= height or x + w <= 0 or y + h <= 0:
-        return "", 0.0, "failed"
+        return "", 0.0, "failed"    # the box is empty or outside the photo
 
     # Prepare the crop like the training crops: red, green, blue order and values from 0 to 1
     crop = cv2.cvtColor(make_crop(image, x, y, w, h), cv2.COLOR_BGR2RGB)
     crop = torch.from_numpy(crop).permute(2, 0, 1).float() / 255
-
-    # Softmax turns the scores into numbers that add up to 1
     with torch.no_grad():
+        # softmax turns the scores into numbers that add up to 1
         scores = model(crop.unsqueeze(0)).softmax(1)[0]
     best = int(scores.argmax())
     return CLASSES[best], float(scores[best]), "processed"
 
 
-# Draw one box and its class on the photo
-def draw_box(image, box, predicted_class, confidence):
+# Draw a box on the photo, with its class above it
+def draw_box(image, box, name, confidence):
     x, y, w, h = [int(round(float(v))) for v in box]
-    color = COLORS[predicted_class]
-    cv2.rectangle(image, (x, y), (x + w, y + h), color, 2)
-    # Write the text above the box, but never above the top of the photo
-    text = f"{predicted_class} {confidence:.0%}"
-    cv2.putText(image, text, (max(0, x), max(12, y - 5)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
+    cv2.rectangle(image, (x, y), (x + w, y + h), COLORS[name], 2)
+    cv2.putText(image, f"{name} {confidence:.0%}", (max(0, x), max(12, y - 5)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, COLORS[name], 1, cv2.LINE_AA)
 
 
-# ---------- Classify a CSV of boxes ----------
+# Open a photo by its name, whether it is a PNG or a JPG. Returns None if there is no such photo
+def open_photo(photo_dir, name):
+    for ending in (".png", ".jpg", ".jpeg"):
+        file = Path(photo_dir) / f"{name}{ending}"
+        if file.exists():
+            return cv2.imread(str(file))
 
-# Read the boxes, classify each one, and save a new CSV and one annotated photo per image
+
+# Classify every box in a CSV file, then save the predictions and the photos with the boxes drawn
 def classify_csv(model, box_file, photo_dir, output_dir):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     with open(box_file, newline="") as file:
         rows = list(csv.DictReader(file))
 
-    photos, overlays = {}, {}
-    for row in rows:
-        name = row["image_id"]
-        # Open each photo only once, whatever its file type
-        if name not in photos:
-            files = [f for f in Path(photo_dir).glob(f"{name}.*")
-                     if f.suffix.lower() in (".png", ".jpg", ".jpeg")]
-            photos[name] = cv2.imread(str(files[0])) if files else None
-            if photos[name] is not None:
-                overlays[name] = photos[name].copy()
-        box = [row["x"], row["y"], row["width"], row["height"]]
-        predicted_class, confidence, status = classify_box(model, photos[name], box)
-        # Keep every input box in the output, even if it failed
-        row["predicted_class"], row["status"] = predicted_class, status
-        if status == "processed":
-            draw_box(overlays[name], box, predicted_class, confidence)
+    for photo_name in sorted({row["image_id"] for row in rows}):
+        photo = open_photo(photo_dir, photo_name)
+        # Draw on a copy, so the drawings never end up inside the crops
+        drawing = None if photo is None else photo.copy()
+        for row in rows:
+            if row["image_id"] == photo_name:
+                box = [row["x"], row["y"], row["width"], row["height"]]
+                name, confidence, status = classify_box(model, photo, box)
+                row["predicted_class"], row["status"] = name, status
+                if status == "processed":
+                    draw_box(drawing, box, name, confidence)
+        if drawing is not None:
+            cv2.imwrite(str(output_dir / f"{photo_name}_objects.png"), drawing)
 
-    # Save the input columns, plus predicted_class and status
+    # Every input box stays in the file, even if it failed
+    columns = ["image_id", "x", "y", "width", "height", "predicted_class", "status"]
     with open(output_dir / "object_predictions.csv", "w", newline="") as file:
-        columns = ["image_id", "x", "y", "width", "height", "predicted_class", "status"]
         writer = csv.DictWriter(file, columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
-    for name, overlay in overlays.items():
-        cv2.imwrite(str(output_dir / f"{name}_objects.png"), overlay)
     return rows
 
 
@@ -169,5 +150,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     results = classify_csv(load_model(args.model), args.boxes, args.photos, args.output)
-    failed = sum(r["status"] == "failed" for r in results)
+    failed = sum(row["status"] == "failed" for row in results)
     print(f"{args.model}: {len(results)} boxes, {failed} failed. Results are in {args.output}")

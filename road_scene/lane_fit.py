@@ -193,7 +193,7 @@ def map_back(points, H_inv):
 
 
 # photo: a picture from cv2.imread
-# mask:  the marked pixels to use, for example from lane_filter.py. Without it, step 1 marks them
+# mask: the lane pixels, for example after the lane CNN. Without one, step 1 finds them
 # Returns a dictionary:
 #     status     "fitted" or "failed"
 #     reason     why the fit failed
@@ -208,7 +208,9 @@ def fit_lanes(photo, mask=None):
         result["reason"] = "picture could not be opened"
         return result
 
-    mask = (find_lane_pixels(photo) if mask is None else mask).astype(np.uint8)
+    if mask is None:
+        mask = find_lane_pixels(photo)
+    mask = mask.astype(np.uint8)
     source, dest = road_points(photo)
     H = cv2.getPerspectiveTransform(source, dest)
     H_inv = cv2.getPerspectiveTransform(dest, source)

@@ -78,6 +78,15 @@ def test_plain_fit_is_the_backup(monkeypatch, status, method):
     assert result == {"status": "fitted", "mask": "filtered" if method == "cnn" else None, "method": method}
 
 
+@pytest.mark.parametrize("mode, mask", [("plain", None), ("cnn", "filtered")])
+def test_main_program_lane_modes(monkeypatch, mode, mask):
+    pytest.importorskip("torchvision")
+    import main
+    monkeypatch.setattr(main, "filter_mask", lambda model, photo: "filtered")
+    monkeypatch.setattr(main, "fit_lanes", lambda photo, mask=None: {"status": "failed", "mask": mask})
+    assert main.find_lanes("photo", None, mode) == {"status": "failed", "mask": mask, "method": mode}
+
+
 def test_missing_photo_gives_a_failed_fit():
     pytest.importorskip("torch")
     import lane_filter
