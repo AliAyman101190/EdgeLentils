@@ -51,7 +51,8 @@ def load_model(name="resnet18"):
         # ResNet-18 with its ImageNet weights, and the last layer that we trained
         resnet = resnet18(weights=ResNet18_Weights.DEFAULT)
         resnet.fc = nn.Linear(512, len(CLASSES))
-        resnet.fc.load_state_dict(torch.load(MODEL_DIR / "resnet18_last_layer.pt", map_location="cpu"))
+        resnet.fc.load_state_dict(torch.load(MODEL_DIR / "resnet18_last_layer.pt",
+                                              map_location="cpu", weights_only=True))
         model = nn.Sequential(
             Resize((128, 128)),
             Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
@@ -59,7 +60,7 @@ def load_model(name="resnet18"):
         )
     else:
         model = build_cnn()
-        model.load_state_dict(torch.load(MODEL_DIR / f"{name}.pt", map_location="cpu"))
+        model.load_state_dict(torch.load(MODEL_DIR / f"{name}.pt", map_location="cpu", weights_only=True))
     return model.eval()
 
 

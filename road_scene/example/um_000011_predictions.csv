@@ -1,0 +1,5 @@
+image_id,x,y,width,height,predicted_class,status
+um_000011,2,192,235,108,car,processed
+um_000011,567,182,43,35,car,processed
+um_000011,306,187,82,52,car,processed
+um_000011,409,189,46,32,bus,processed

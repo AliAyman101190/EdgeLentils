@@ -13,44 +13,245 @@
 \usepackage{booktabs}
 \usepackage[section]{placeins}   % keep figures inside their own section
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\todo}[1]{\textcolor{red!75!black}{[#1]}}
 
+% Let figures and text share a page
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\floatsep}{8pt}
+
 \title{\textbf{Road Scene Analyzer}\\[2pt]\large CSE 353 Computer Vision -- Project 1}
-\author{\todo{Names and IDs of the five members}}
-\date{\todo{Date}}
+\author{\normalsize Tarek Ibrahim (22-101200) \quad Zeyad Elshafey (22-101285) \quad SalahEldein Elsayed (22-101188)\\
+\normalsize Ali Ayman ({22-101190}) \quad Abdelrahman Abogendia ({22-101194})}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent\todo{Short summary of the project and its main results}
+\noindent Our program finds the car's lane, names the objects, and looks for a known sign in one road photo. It uses HSV color,
+Sobel edges, a homography, RANSAC, SIFT, and two CNNs. It fitted both lane lines in 74\% of 289 KITTI photos. On 30 photos
+that we labeled by hand, 72\% of the lane points were within 20 pixels of the lines. This fell to 66\% when we used only the
+pixels that the lane CNN accepts, mostly in photos with a curb on the right. A pretrained ResNet-18 named 85\% of the object test crops
+correctly, and our own CNN 76\%. The sign step found the reference
+in 19 of 21 photos, with no false match in 34 searches where it was missing.
 \end{abstract}
 
 \section{Introduction}
-\todo{The problem, the goal, the inputs and outputs, and one diagram of the six steps}
+The inputs are a road photo, a box around each object, a clean picture of the sign, and four road points that we chose once for
+the camera. Figure~\ref{fig:pipeline} shows the outputs and the six steps, numbered as in the project description. Step 4 removes
+wrong pixels, so it runs before steps 2 and 3. Shade, cracks, curbs, and hidden objects make the task hard, so we also measured
+where the steps fail.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, minimum height=9mm, text width=20mm, align=center, font=\small},
+  cnn/.style={box, fill=blue!12}, data/.style={box, draw=none, fill=black!7},
+  flow/.style={-{Latex[length=2mm]}}, dot/.style={circle, fill, inner sep=1pt}]
+\node[data] (photo) at (0,0) {Road photo};
+\node[data] (boxes) at (0,-1.35) {Object boxes};
+\node[data] (sign) at (0,-2.7) {Sign picture};
+\node[box] (s1) at (3.0,0) {1. Mark lane pixels};
+\node[cnn] (s4) at (5.7,0) {4. Lane CNN};
+\node[box] (s2) at (8.4,0) {2. View from above};
+\node[box] (s3) at (11.1,0) {3. Fit lines (RANSAC)};
+\node[cnn] (s5) at (7.05,-1.35) {5. Object CNN};
+\node[box] (s6) at (7.05,-2.7) {6. Match the sign};
+\node[data, minimum height=36mm, text width=17mm] (out) at (14.2,-1.35) {Photo with results\\[5pt] Road from above\\[5pt] CSV file\\[5pt] JSON file};
+\node[dot] (j1) at (1.55,0) {};
+\node[dot] (j5) at (1.55,-1.35) {};
+\node[dot] (j6) at (1.55,-2.7) {};
+\draw[flow] (photo) -- (s1);
+\draw[flow] (s1) -- (s4);
+\draw[flow] (s4) -- (s2);
+\draw[flow] (s2) -- (s3);
+\draw[flow] (s3) -- (s3 -| out.west);
+\draw (j1) -- (j6);
+\draw[flow] (boxes) -- (s5);
+\draw[flow] (sign) -- (s6);
+\draw[flow] (s5) -- (s5 -| out.west);
+\draw[flow] (s6) -- (s6 -| out.west);
+\end{tikzpicture}
+\caption{The six steps. Gray boxes are inputs and outputs, and blue boxes are the two CNNs.}
+\label{fig:pipeline}
+\end{figure}
 
 \section{Data}
-\todo{Sources and licenses, class counts, train/validation/test splits, and difficult cases}
+For the lanes we used KITTI Road~\cite{kitti} (289 photos, CC BY-NC-SA 3.0). The objects come from COCO 2017~\cite{coco} (2,555
+photos, labels under CC BY 4.0 and photos under Flickr's terms), and the signs from HPatches~\cite{hpatches} (24 photos, MIT).
+
+KITTI labels the car's own lane in 95 photos. We chose the preprocessing settings on 45 of them and tested on 48 from other
+streets. The other two come from the same drive as some test photos, so we left them out. The lane CNN is split by drive. Its 30
+test photos are part of the 48, and in them we clicked both sides of the lane on five fixed rows (287 visible points). Most of
+its training labels come from KITTI's lane areas, so they are approximate.
+
+We split the COCO photos 70/15/15 before cutting the crops (Table~\ref{tab:counts}). We skipped boxes with a side under 32 pixels
+and people who touch a vehicle, because they could be its driver. For the signs we used four walls with six photos each, a
+yellow direction sign from KITTI, and a stop sign from COCO that is in none of the photos we searched.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& \multicolumn{6}{c}{Object crops} & \multicolumn{3}{c}{Lane patches} \\
+\cmidrule(lr){2-7} \cmidrule(lr){8-10}
+Split & Photos & Car & Motorcycle & Bus & Pedestrian & Background & Photos & Lane & Background \\
+\midrule
+Training & 1,788 & 1,000 & 1,000 & 936 & 878 & 1,000 & 59 & 660 & 2,040 \\
+Validation & 383 & 439 & 264 & 237 & 158 & 250 & 16 & 526 & 339 \\
+Test & 384 & 407 & 292 & 215 & 181 & 250 & 30 & 838 & 124 \\
+\bottomrule
+\end{tabular}
+\caption{Class counts for both CNNs. We used at most 1,000 training crops per class.}
+\label{tab:counts}
+\end{table}
+
+The difficult cases are 18 of the 48 lane test photos with shade (6 of them deep), 15 of the 30 clicked photos with a curb and no
+paint on the right, 98 KITTI photos of unmarked streets, and 582 of the 1,345 object test crops with a side under 64 pixels.
 
 \section{Lane Detection}
 
 \subsection{Preprocessing}
-\todo{The road region, and how lane pixels are found from color and Sobel edges.
-Then a table comparing grayscale with HSV, each with no blur, a Gaussian filter, and a median filter,
-and why HSV with the Gaussian filter was chosen (from lane\_preprocessing.ipynb)}
+We blur the photo with a $5 \times 5$ Gaussian filter and mark the pixels that pass three tests (Figure~\ref{fig:preprocessing}).
+They must be inside the road area, between four points that we chose by hand. They must be white, with an HSV saturation below 30
+and a brightness above 60. Paint in the shade looks a little blue, so blue hues can have a saturation up to 140. They must also be
+next to an edge, where the Sobel filter in $x$ gives more than 80. We widen the edges with a dilation (7 pixels wide, 3 high),
+because an edge is only the border of the paint.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/lane_preprocessing.jpg}
+\caption{The color test, the edge test, and the pixels that pass all three tests (KITTI, \texttt{um\_000065}).}
+\label{fig:preprocessing}
+\end{figure}
+
+Table~\ref{tab:preprocessing} compares grayscale and HSV, each with its best settings from the tuning photos. The score is the harmonic mean of two
+shares: the rows of the lane's sides where we marked something (76.8\% for our choice), and the marked pixels that are on these
+sides and not in the middle of the lane or off the road (65.8\%). KITTI labels the lane area, so a curb on its side also counts as
+correct.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Tuning score} & \multicolumn{3}{c}{Test score} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+& No filter & Gaussian & Median & No filter & Gaussian & Median \\
+\midrule
+Grayscale & 0.521 & 0.546 & 0.560 & 0.589 & 0.602 & 0.620 \\
+HSV & 0.618 & \textbf{0.648} & 0.642 & 0.670 & \textbf{0.708} & 0.704 \\
+\bottomrule
+\end{tabular}
+\caption{Grayscale and HSV with three filter settings. We chose the method by its tuning score.}
+\label{tab:preprocessing}
+\end{table}
+
+HSV was better because it can tell white paint from bright grass. The median filter is almost as good as the Gaussian. The older
+lane detector in our repository scored 0.385. Our score falls to 0.568 in deep shade, and we still mark some cracks, curbs, and
+guardrails.
 
 \subsection{Bird's-Eye View and RANSAC}
-\todo{The four road points, the homography and its arbitrary scale, fitting both lines, mapping them back to the photo,
-and reporting failure}
+From above, the sides of the lane are closer to parallel. A homography $H$ changes the view, with
+$s\,(x', y', 1)^\top = H\,(x, y, 1)^\top$, and four pairs of points are enough to find it. Ours are
+$(0.40, 0.52) \to (0.25, 0)$, $(0.60, 0.52) \to (0.75, 0)$, $(1, 1) \to (0.75, 1)$, and $(0.02, 1) \to (0.25, 1)$, as fractions of
+the width and height. We did not measure anything on the road, so the scale of the new view is arbitrary.
+
+On each side we count the marked pixels per column in the lower half of the view. The strongest peak is often a curb, so we take
+the peak closest to the middle that has at least 35\% of the strongest one, and keep the pixels within 4\% of the width around it.
+RANSAC~\cite{ransac} picks two of these pixels at random and counts the pixels at most 8 pixels to the side of their line. After
+250 tries (seed 42) we fit the best line again to its inliers with least squares. This follows the line-fitting example of Lab~7,
+but we write the line as $x = ay + b$, because lane lines are almost vertical from above. $H^{-1}$ maps them back to the photo
+(Figure~\ref{fig:ransac}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/lane_ransac.jpg}
+\caption{Fitting the lines on \texttt{um\_000065}. In (b), blue pixels are inliers, orange ones are outliers, and gray ones are not used.}
+\label{fig:ransac}
+\end{figure}
+
+The program returns \texttt{failed} if a side has fewer than 40 marked pixels or 30 inliers, if the inliers cover fewer than 25
+rows, if the lines cross, or if the lane is narrower than 8\% or wider than 55\% of the view.
+
+It fitted both lines in 215 of the 289 photos (74\%), but a fitted line can still be wrong. In the 30 clicked photos, 206 of the 287
+points (72\%) were at most 20 pixels from the line, if we count the three failed photos as missed. This was 88\% with paint on both
+sides and 55\% with a curb on the right. The median error is 4.8 pixels and the mean is 18.0, because a few fits are far off
+(Figure~\ref{fig:examples}). The program also fitted lines in 62 of the 98 photos of unmarked streets, and it cannot follow curves.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/lane_examples.jpg}
+\caption{Results on \texttt{um\_000078}, \texttt{um\_000002}, and \texttt{um\_000085}, with our labels in yellow. In (b) the lines
+follow a painted arrow and a line behind the curb. In (c) a zebra crossing gives a lane that is too narrow.}
+\label{fig:examples}
+\end{figure}
 
 \subsection{Lane CNN}
-\todo{Patches, architecture, training, and filtering the pixels before RANSAC}
+Step 1 also marks cracks and curbs, so a small CNN checks the marked pixels before RANSAC. We divide the photo into cells of
+$16 \times 16$ pixels. For every cell with at least 8 marked pixels, the CNN looks at the $48 \times 48$ patch around it and
+decides if it shows lane paint. If not, we remove the marked pixels of this cell (Figure~\ref{fig:lane-cnn}b).
+
+The network has three blocks with 16, 32, and 64 filters, each with a $3 \times 3$ convolution, batch normalization, ReLU, and max
+pooling. After them come dropout (0.5) and one dense layer. It has 28,418 weights. We trained it for 40 epochs with Adam, a
+learning rate of 0.001 that goes down with a cosine schedule, a batch size of 100, and seed 42. Lane patches count more in the
+loss because there are fewer of them. We also mirror the patches and change their brightness. We kept epoch 19, which had the
+lowest validation loss (0.202).
+
+RANSAC can handle some wrong pixels, but it cannot find a line without paint. So we took the highest threshold that keeps 95\% of the
+lane patches in validation. This is 0.07, so the CNN only removes a cell when it is quite sure.
 
 \subsection{Results}
-\todo{Lanes with and without the CNN: lane error, share of valid lanes, patch precision and recall,
-and where any improvement comes from}
+We ran the same RANSAC fit with and without the CNN on the 30 clicked photos (Table~\ref{tab:lane-cnn}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+& Without CNN & With CNN \\
+\midrule
+Photos with a fit (of 30) & \textbf{27} & 23 \\
+Points within 20 pixels (287) & \textbf{71.8\%} & 65.5\% \\
+\quad Paint on both sides (14 photos, 140 points) & 87.9\% & \textbf{90.0\%} \\
+\quad Curb on the right (15 photos, 142 points) & \textbf{54.9\%} & 43.7\% \\
+Mean error in the 22 photos that both fitted & \textbf{13.7 px} & 14.9 px \\
+\bottomrule
+\end{tabular}
+\caption{The lane fit with and without the CNN. Points in photos without a fit count as missed. In the last photo the right side is
+hidden. Over all photos with a fit, the mean error is 18.0 pixels without the CNN and 15.3 with it.}
+\label{tab:lane-cnn}
+\end{table}
+
+The CNN did not improve the lanes. With paint on both sides it found three more points, all in one photo
+(Figure~\ref{fig:lane-cnn}a). With a curb on the right it often removed the whole side, because it learned only paint, and then
+there is no fit (Figure~\ref{fig:lane-cnn}c). As a classifier it works well: on the 962 test patches with a clear label, the
+precision for the lane class is 95.0\% and the recall is 86.6\%. Accepting every patch would already give a precision of 87.1\%, because
+most of them are lane.
+
+This is why the full system fits all the marked pixels again when the fit with the CNN fails. We added this backup after the test,
+so we measured it only on 10 validation photos. It found 48 of the 94 points there, compared with 42 without the CNN and 38 with the
+CNN alone.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/lane_cnn.jpg}
+\caption{(a) The fit without the CNN (orange) and with it (green) on \texttt{um\_000040}. (b) Accepted cells (blue) and rejected cells
+(orange) on \texttt{um\_000074}. The curb is rejected, so in (c) only the fit without the CNN is left.}
+\label{fig:lane-cnn}
+\end{figure}
 
 \section{Object Classification}
 
@@ -200,31 +401,125 @@ The percentage is how sure the model is.}
 \section{Sign Matching}
 
 \subsection{Method}
-\todo{SIFT, ratio test, RANSAC homography, and rejecting weak matches. Name the reused lab code}
+The program gets a clean picture of one sign (the reference) and looks for it in the photo. SIFT~\cite{sift} finds keypoints in both
+pictures and describes each one with 128 numbers. We keep a match only if its distance is less than 0.75 of the distance to the second
+best match. Then RANSAC finds the homography from reference pixels to photo pixels that most matches agree with, up to 5 pixels, and
+we use it to draw the outline of the sign. These steps follow Lab~7. If the reference is smaller than 250 pixels, we first enlarge both
+pictures three times, because SIFT misses points on small signs.
+
+We reject the match if fewer than 15 different points agree, or if the outline is crossed, bent inward, mirrored, or has an area
+below 400 pixels. We count different points because many wrong matches can land on the same spot.
 
 \subsection{Results}
-\todo{Affine and homography with mild and strong perspective: success rate, corner error, and inliers.
-Then false matches on photos without the sign}
+HPatches gives the true homography between its photos, so we know where the corners should be. The reference is the middle of the first
+photo of each wall, and we search for it in the other five. Perspective is strong if one side of the reference looks at least a third
+longer than the opposite side. A search is a success if the mean corner error is below 5\% of the diagonal.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Perspective & Model & Success & Median corner error & Median inliers \\
+\midrule
+Mild & Affine & 4 of 11 & 5.09\% & 367 \\
+& Homography & \textbf{9 of 11} & \textbf{0.11\%} & 725 \\
+Strong & Affine & 0 of 9 & 12.86\% & 211 \\
+& Homography & \textbf{9 of 9} & \textbf{0.29\%} & 720 \\
+\bottomrule
+\end{tabular}
+\caption{Affine and homography on 20 photos of four walls. The error is a share of the diagonal, and it uses only the photos
+where the reference was found.}
+\label{tab:signs}
+\end{table}
+
+An affine model keeps parallel sides parallel, so it cannot follow strong perspective (Table~\ref{tab:signs} and
+Figure~\ref{fig:signs}b). The homography failed on two photos of the graffiti wall, where only 7 matches and 1 match agreed.
+
+We also searched 34 times for a reference that was not in the photo, and there was no false match. If we counted all inliers, 5 of the
+34 would pass. In KITTI the program found the yellow sign in \texttt{um\_000011} (Figure~\ref{fig:signs}c), but not in
+\texttt{um\_000010}, where it is farther away.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/sign_matching.jpg}
+\caption{(a, b) The outline from the affine model (orange) and from the homography (pink) on the \emph{strand} wall. (c) The yellow sign in
+\texttt{um\_000011}, with the reference in the corner.}
+\label{fig:signs}
+\end{figure}
 
 \section{Full System}
-\todo{How the six steps run together, the files they produce, and the saved models and settings.
-At least six visual examples, including three failures or difficult cases.
-Image resolution, processing time, and hardware}
+\texttt{main.py} runs the six steps on one photo and saves four files: the photo with the results, the road from above, a CSV file with
+every box, its class, and its status, and a JSON file with the homographies, the lines, the sign status, and the time. If a step
+fails, the file says so and gives the reason. The boxes come from a CSV file,
+or from a pretrained Faster R-CNN detector~\cite{fasterrcnn} if we do not have any. ResNet-18~\cite{resnet} names them. The weights,
+learning curves, and settings of both CNNs are saved in the repository, and so are the four road points.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/full_system.jpg}
+\caption{Six results of the full system. Lanes are blue, cars green, buses cyan, pedestrians orange, motorcycles yellow, background
+white, and the sign pink. We drew the boxes in (d), and the detector found the others.}
+\label{fig:full}
+\end{figure}
+
+Figure~\ref{fig:full} shows an easy photo (a) and photos with mistakes. In (b) one car is called a bus. In (c) the CNN removed the right
+side, and the backup fitted the lines. In (d) a van and two shop windows are called buses, a bicycle is called a motorcycle, and a woman
+is called background. In (e) a zebra crossing gives a lane that is too narrow, so the program reports a failure. The worst case is (f): the
+lines are in the wrong place, but the program still says \texttt{fitted}.
+
+The KITTI photos are about $1242 \times 375$ pixels. On a laptop with a Ryzen~7 5800H processor and no GPU, one photo takes 1.3 seconds
+(median of 16 photos). The lanes take 0.12 seconds and each box 0.02. The sign step takes 1.1 seconds, because it enlarges the pictures.
+The detector adds 0.5 seconds.
 
 \section{Discussion and Conclusion}
-\todo{What worked, what failed and why, results on easy, moderate and difficult cases, the limits of the system,
-and the main findings}
+The homography was clearly better than the affine model for signs, HSV was better than grayscale for lane paint, and a pretrained
+network was better than our own CNN for objects. The lane CNN is a good classifier, but it did not help the lanes.
+
+All steps get worse in difficult cases. The lane fit finds 88\% of the points with paint on both sides and 55\% with a curb on the right.
+ResNet-18 falls from 85.9\% on large boxes to 83.5\% on small ones, and our best CNN from 79.7\% to 73.5\%. The sign step misses signs that
+are far away or seen from a very different angle.
+
+The system finds only straight lines and white paint, and the four road points work only for this camera. It can
+report wrong lines as a fit, so \texttt{fitted} does not mean correct. We trained each network once, and the lane test has only 30 photos,
+so small differences could be chance. The first thing we would change is the lane CNN: it should also learn curbs, because half of the
+clicked photos have no paint on the right.
 
 \section{Contributions and AI Usage}
 
 \subsection{Team Contributions}
-\todo{What each of the five members did}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item Tarek Ibrahim: preprocessing (step 1) and the comparison of its settings.
+\item SalahEldein Elsayed: bird's-eye view (step 2) and RANSAC line fitting (step 3).
+\item Zeyad Elshafey: lane CNN (step 4), its labels, and the lane test with and without it.
+\item Abdelrahman Abogendia: object CNN (step 5), sign matching (step 6), and the program that joins the steps.
+\item Ali Ayman: the repository, the automatic tests on GitHub, and the older lane detector. \todo{Ali: check this and add your part}
+\end{itemize}
 
 \subsection{AI Usage Statement}
 \todo{For every use: the tool, the exact file or section, the help requested, and what the team checked or changed.
 Include that Claude Code made this report template, and drafted the text and figures of Section 4}
 
-\section*{References}
-\todo{Datasets, papers, course labs, and external code}
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{kitti} J. Fritsch, T. K\"uhnl, and A. Geiger. A new performance measure and evaluation benchmark for road detection
+algorithms. In \emph{IEEE International Conference on Intelligent Transportation Systems (ITSC)}, 2013.
+\url{https://www.cvlibs.net/datasets/kitti/eval_road.php}
+\bibitem{coco} T.-Y. Lin et al. Microsoft COCO: Common objects in context. In \emph{European Conference on Computer Vision
+(ECCV)}, 2014. \url{https://cocodataset.org}
+\bibitem{hpatches} V. Balntas, K. Lenc, A. Vedaldi, and K. Mikolajczyk. HPatches: A benchmark and evaluation of handcrafted
+and learned local descriptors. In \emph{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017.
+\url{https://huggingface.co/datasets/vbalnt/hpatches}
+\bibitem{ransac} M. A. Fischler and R. C. Bolles. Random sample consensus: A paradigm for model fitting with applications to
+image analysis and automated cartography. \emph{Communications of the ACM}, 24(6):381--395, 1981.
+\bibitem{sift} D. G. Lowe. Distinctive image features from scale-invariant keypoints. \emph{International Journal of Computer Vision},
+60(2):91--110, 2004.
+\bibitem{fasterrcnn} S. Ren, K. He, R. Girshick, and J. Sun. Faster R-CNN: Towards real-time object detection with region proposal
+networks. In \emph{Advances in Neural Information Processing Systems (NIPS)}, 2015.
+\bibitem{resnet} K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning for image recognition. In \emph{IEEE Conference on Computer
+Vision and Pattern Recognition (CVPR)}, 2016.
+\end{thebibliography}
 
 \end{document}

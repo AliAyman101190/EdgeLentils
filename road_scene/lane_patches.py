@@ -201,4 +201,4 @@ def labeled_patches(split):
                 patches.append(patch)
                 targets.append(int(label == "lane"))
                 names.append(name)
-    return np.stack(patches), np.array(targets), names
+    return np.stack(patches), np.array(targets, np.int64), names

@@ -23,13 +23,69 @@ The program takes a road photo, finds the lane lines, names the objects in given
 - **Abdulrahman:** step 5, object CNN, and step 6, sign matching. Done.
 - **Ali:** combine the six steps into one program, run the evaluation, and keep CI green.
 
-### Left to finish for the course
+### Set up and run
 
-- Combined overlay, CSV, and geometry record from all six steps
-- Six visual examples
-- Report and slides
+Use Python 3.12. `requirements-mac.txt` works on Windows too:
 
-KITTI Road photos go in `data/raw/kitti_road`. Extract `data_road.zip` so that `data/raw/kitti_road/data_road/training/image_2` exists.
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements-mac.txt
+```
+
+Run all six steps on one photo:
+
+```powershell
+python road_scene/main.py data/raw/kitti_road/data_road/training/image_2/um_000011.png --auto-boxes
+```
+
+`--auto-boxes` lets a pretrained detector find the boxes. To use your own boxes, give a CSV file with `--boxes`. The program writes four files to `road_scene/outputs`, and `road_scene/example` has the ones from this command:
+
+| File | What is in it |
+|---|---|
+| `<name>_overlay.png` | The photo with the lines, the named boxes, and the sign |
+| `<name>_topview.png` | The road from above, with the lines |
+| `<name>_predictions.csv` | Every box with its `predicted_class` and `status` |
+| `<name>_geometry.json` | The homographies, the two lines, the sign status, and the time |
+
+### Data
+
+| Data | Used for | How to get it |
+|---|---|---|
+| [KITTI Road](https://www.cvlibs.net/datasets/kitti/eval_road.php), 289 photos | Lanes and final tests | Extract `data_road.zip` into `data/raw/kitti_road` |
+| [COCO 2017](https://cocodataset.org/#download), 2,555 photos | Object crops | Extract the 2017 annotations into `data/raw/coco/annotations` and the val photos into `data/raw/coco/images/val2017`, then run `python road_scene/download_coco_extra.py` |
+| [HPatches](https://huggingface.co/datasets/vbalnt/hpatches), 24 photos | Sign matching test | `python road_scene/download_signs.py` |
+
+| Object crops | Car | Motorcycle | Bus | Pedestrian | Background |
+|---|---:|---:|---:|---:|---:|
+| Training | 1,000 | 1,000 | 936 | 878 | 1,000 |
+| Validation | 439 | 264 | 237 | 158 | 250 |
+| Test | 407 | 292 | 215 | 181 | 250 |
+
+| Lane patches | Lane | Background |
+|---|---:|---:|
+| Training | 660 | 2,040 |
+| Validation | 526 | 339 |
+| Test | 838 | 124 |
+
+The photo lists are in `road_scene/splits` (objects) and `road_scene/lane_labels/split.json` (lanes).
+
+### Train the CNNs again
+
+The trained weights, settings, and learning curves are saved in `road_scene/models_pedestrian` and `road_scene/models_lane`, so this is optional. It replaces the saved files, and another computer gives slightly different weights, so keep the saved ones to get the results below. From the `road_scene` folder:
+
+```powershell
+jupyter nbconvert --to notebook --execute --inplace object_cnn.ipynb
+jupyter nbconvert --to notebook --execute --inplace lane_cnn.ipynb
+```
+
+### Code from other sources
+
+- The training loop, learning-curve plot, and dense baseline are adapted from the CNN lab of the course.
+- The RANSAC line fit and the SIFT matching follow Lab 7.
+- The ResNet-18 weights and the box detector (Faster R-CNN) come from torchvision.
+
+### Steps 1 to 3
 
 From the project folder:
 
