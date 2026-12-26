@@ -1,5 +1,42 @@
 # EdgeLentils
 
+This repository has two pieces of work. The CSE 353 Road Scene Analyzer is the course project. The EdgeADAS notes further down are the older KITTI detection pipeline.
+
+## Road Scene Analyzer (CSE 353)
+
+The program takes a road photo, finds the lane lines, names the objects in given boxes, and looks for a known sign.
+
+| Step | Status | Where |
+|---|---|---|
+| 1. Preprocess | Done | branch `feature/preprocess`: `road_scene/lane_preprocess.py` |
+| 2. Rectify the road | Not finished | step 3 currently warps with the step 1 corners |
+| 3. Fit lanes with RANSAC | Done | branch `RANSAC`: `road_scene/lane_fit.py` |
+| 4. Lane CNN | Not started | |
+| 5. Recognize road objects | Done | `road_scene/object_classifier.py` |
+| 6. Match a reference | Done | `road_scene/sign_matcher.py` |
+
+KITTI Road photos go in `data/raw/kitti_road`. Extract `data_road.zip` so that `data/raw/kitti_road/data_road/training/image_2` exists.
+
+On the `RANSAC` branch, from the project folder:
+
+```powershell
+python road_scene/lane_preprocess.py data/raw/kitti_road/data_road/training/image_2/um_000065.png
+python road_scene/lane_fit.py data/raw/kitti_road/data_road/training/image_2/um_000065.png
+```
+
+`lane_fit.py` writes `road_scene/outputs/<name>_overlay.png`, `<name>_topview.png`, and `<name>_lanes.json`. If the photo does not have enough lane pixels, the JSON status is `failed` and the reason is saved with it. The bird's-eye picture has no real-world scale, because no physical measurements are used.
+
+The object and sign scripts are already on `main`:
+
+```powershell
+python road_scene/object_classifier.py
+python road_scene/sign_matcher.py
+```
+
+---
+
+# EdgeADAS
+
 **Monocular driving-scene perception, from model training toward efficient deployment.**
 
 EdgeLentils is an ongoing computer vision project exploring the accuracy, geometric assumptions, and runtime trade-offs of a lightweight camera-based Advanced Driver Assistance System (ADAS). It combines a fine-tuned YOLOv8n detector, calibration-based distance estimation, classical lane detection, and interpretable warning rules on KITTI driving images.
